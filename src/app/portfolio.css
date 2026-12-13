@@ -221,18 +221,23 @@
   [data-view=grid] .project-outbound { opacity: 0; }
 }
 .project-collection[data-view="list"] .project-card {
-  grid-template-columns: 40px minmax(0, 1fr);
+  grid-template-columns: 50px minmax(0, 1fr);
   padding: 0;
   border: none;
-  gap: 12px;
+  gap: 15px;
   align-items: center;
 }
 [data-view="list"] .project-shot {
   aspect-ratio: 1;
-  background: var(--project-tint);
-  color: white;
-  box-shadow: 0 1px 3px #0002;
-  border: none;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--project-tint) 8%, var(--page));
+  color: var(--project-tint);
+  border: 1px solid color-mix(in srgb, var(--fg) 7%, transparent);
+  box-shadow: 0 1px 1px #0002, 0 2px 4px #0000000a, inset 0 1px #ffffff38;
+}
+.dark [data-view="list"] .project-shot {
+  background: color-mix(in oklab, var(--project-tint) 12%, var(--surface));
+  box-shadow: 0 2px 4px #0005, inset 0 1px #ffffff0d;
 }
 [data-view="list"] .project-outbound { display: none; }
 .project-card { position: relative; }
@@ -469,13 +474,14 @@ body:has(.pond) { overflow-x: clip; }
 [data-view=list] .project-card:is(:hover,:focus-within) .project-mark { transform: none; }
 /* Leave enough space for a print beside the list, even in split mode. */
 @media (hover: hover) and (min-width: 76rem) {
-  [data-layout] [data-view=list] .project-card::after {
+  [data-view=list] .project-card:has(.project-deck)::after {
     content: '';
     position: absolute;
     top: 50%;
+    left: calc(100% + 30px);
     width: min(17vw, 232px);
     aspect-ratio: 16 / 9;
-    background: var(--preview) center / cover;
+    background: var(--preview) top center / cover;
     border: 5px solid var(--surface);
     border-radius: 12px;
     box-shadow: 0 12px 26px #081c321a, 0 1px 4px #081c3214;
@@ -484,11 +490,11 @@ body:has(.pond) { overflow-x: clip; }
     transform: translateY(-40%) rotate(1deg) scale(.92);
     transition: transform .36s cubic-bezier(.22,1,.36,1), opacity .18s;
   }
-  [data-layout] [data-view=list] .project-card::after { left: calc(100% + 30px); }
+  .dark [data-view=list] .project-card::after { background-image: var(--dark-preview, var(--preview)); }
   @media (max-width: 96rem) {
     [data-layout=split] [data-view=list] .project-card::after { display: none; }
   }
-  [data-layout] [data-view=list] .project-card:is(:hover,:focus-within)::after {
+  [data-view=list] .project-card:is(:hover,:focus-within)::after {
     opacity: 1;
     transform: translateY(-50%) rotate(3deg);
     transition-delay: 90ms;
@@ -505,7 +511,7 @@ body:has(.pond) { overflow-x: clip; }
 [data-theme="blueprint"] [data-view=grid] .project-shot {
   border: 1px dashed var(--line);
 }
-[data-view=grid] .project-shot::before {
+[data-view=grid] .project-shot:not(:has(.project-deck))::before {
   content: '';
   position: absolute;
   height: min(64px, 40%);
@@ -530,7 +536,7 @@ body:has(.pond) { overflow-x: clip; }
   transform: translateY(-40%) scale(.84);
   opacity: 0;
 }
-[data-view=grid] .project-shot::after {
+[data-view=grid] .project-shot:not(:has(.project-deck))::after {
   content: '';
   position: absolute;
   inset: 0;

@@ -287,12 +287,118 @@ pre code {
 .project-shot[data-project="openbot-avatars-api"] { --project-tint: #8878c7; }
 .project-shot[data-project="daytrace"] { --project-tint: #c57885; }
 
+[data-theme="light"] .project-shot[data-project="openbot-avatars-api"] { --project-tint: #ff822e; }
+[data-theme="light"] .project-shot[data-project="quicklink"] { --project-tint: #38bd79; }
+[data-theme="light"] .project-shot[data-project="daytrace"] { --project-tint: #c3995d; }
+.dark .project-shot[data-project="quicklink"] { --project-tint: #208556; }
+
 .project-mark {
   width: min(34%, 6rem);
   aspect-ratio: 1;
   background: currentColor;
   mask: var(--mark) center / contain no-repeat;
   transition: transform 230ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.project-deck {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  display: grid;
+  place-items: center;
+}
+
+.deck-logo {
+  height: 56%;
+  aspect-ratio: 1;
+  background: center / 62.5% no-repeat;
+}
+
+/* Compensate for padding inside the SVG viewBoxes. */
+[data-project="atlasmind"] .deck-logo { background-size: 94%; }
+.dark [data-project="atlasmind"] .deck-logo { filter: brightness(1.3); }
+[data-project="openbot-avatars-api"] .deck-logo { background-size: 85%; }
+[data-project="daytrace"] .deck-logo { background-size: 94%; }
+
+[data-view="grid"] .deck-logo {
+  position: absolute;
+  top: 12%;
+  height: min(64px, 40%);
+  border-radius: 26%;
+  background-color: white;
+  box-shadow: 0 2px 6px #0001;
+}
+
+.dark [data-view="grid"] .deck-logo {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.deck-screen {
+  position: absolute;
+  inset: 0;
+  background: var(--page) var(--light-screen) top center / cover no-repeat;
+  transform: translateY(101%) scale(.89);
+  border-radius: .7rem;
+  transition: transform 420ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.dark .deck-screen { background-image: var(--dark-screen); }
+.deck-logo + .deck-screen { transform: translateY(52%) scale(.88); }
+
+.deck-dots,
+.deck-dots span {
+  corner-shape: round;
+  border-radius: 999px;
+}
+
+.deck-dots {
+  position: absolute;
+  right: .35rem;
+  bottom: .35rem;
+  display: grid;
+  gap: 4px;
+  padding: 5px 4px;
+  background: color-mix(in srgb, var(--page) 85%, transparent);
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+
+.deck-dots span {
+  width: 4px;
+  height: 4px;
+  background: var(--fg);
+  opacity: .3;
+}
+
+.project-deck + .project-outbound {
+  padding: .3rem;
+  background: var(--page);
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-card:is(:hover, :focus-within) .deck-screen {
+    transform: none;
+    transition-delay: var(--delay);
+  }
+
+  .project-card:is(:hover, :focus-within) .deck-dots { opacity: 1; }
+  .project-card:is(:hover, :focus-within) .deck-dots span {
+    animation: deck-step 1.5s ease var(--delay);
+  }
+  .project-card:is(:hover, :focus-within) .deck-dots span:last-child {
+    animation: deck-last 180ms ease var(--delay) forwards;
+  }
+}
+
+@keyframes deck-step {
+  12%, 88% { height: 12px; opacity: 1; }
+}
+
+@keyframes deck-last {
+  to { height: 12px; opacity: 1; }
 }
 
 .project-outbound {
@@ -317,7 +423,12 @@ pre code {
   border-bottom: 1px solid var(--line);
 }
 
-.project-collection[data-view="list"] .project-mark { width: min(58%, 3.75rem); }
+/* Match the visible artwork to 28px despite different SVG padding. */
+[data-view="list"] .deck-logo { height: 45px; }
+[data-view="list"] [data-project="openbot-avatars-api"] .deck-logo { background-size: 77%; }
+[data-view="list"] .project-mark { width: 39px; }
+[data-view="list"] [data-project="rewear"] .project-mark { width: 47px; }
+[data-view="list"] [data-project="threadly"] .project-mark { width: 37px; }
 .project-collection[data-view="list"] .project-outbound { inset: 0.25rem 0.25rem auto auto; }
 .project-collection[data-view="list"] .project-outbound svg { width: 0.875rem; height: 0.875rem; }
 

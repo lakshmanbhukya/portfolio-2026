@@ -13,6 +13,14 @@ import { savePreference, useHomeLayout, useLocalPreference } from '@/lib/local-p
 type ProjectView = 'grid' | 'list'
 const viewKey = 'portfolio-project-view'
 
+function previewStyle(project: Project) {
+  const cover = project.previewScreens?.[0]
+  return {
+    '--preview': `url(${cover?.light ?? `/projects/${project.slug}.svg`})`,
+    '--dark-preview': cover?.dark ? `url(${cover.dark})` : undefined,
+  } as CSSProperties
+}
+
 export function ProjectGrid({ items = projects, archive = false }: { items?: Project[]; archive?: boolean }) {
   const [layout] = useHomeLayout()
   const view = useLocalPreference<ProjectView>(viewKey, 'grid', 'list')
@@ -81,7 +89,7 @@ export function ProjectGrid({ items = projects, archive = false }: { items?: Pro
         <li
           key={project.slug}
           className="project-card"
-          style={{ '--preview': `url(/projects/${project.slug}.svg)` } as CSSProperties}
+          style={previewStyle(project)}
         >
           <a
             className="project-shot"
@@ -91,7 +99,27 @@ export function ProjectGrid({ items = projects, archive = false }: { items?: Pro
             target="_blank"
             rel="noopener noreferrer"
           >
-            <span aria-hidden="true" className="project-mark" style={{ '--mark': `url(${project.image})` } as CSSProperties} />
+            {project.previewScreens ? (
+              <span aria-hidden="true" className="project-deck">
+                <span className="deck-logo" style={{ backgroundImage: `url(${project.image})` }} />
+                {effectiveView === 'grid' && project.previewScreens.map((screen, index) => (
+                  <span key={screen.light} className="deck-screen" style={{
+                    '--light-screen': `url(${screen.light})`,
+                    '--dark-screen': `url(${screen.dark ?? screen.light})`,
+                    '--delay': `${index * 1.5}s`,
+                  } as CSSProperties} />
+                ))}
+                {effectiveView === 'grid' && (
+                  <span className="deck-dots">
+                    {project.previewScreens.map((screen, index) => (
+                      <span key={screen.light} style={{ '--delay': `${index * 1.5}s` } as CSSProperties} />
+                    ))}
+                  </span>
+                )}
+              </span>
+            ) : (
+              <span aria-hidden="true" className="project-mark" style={{ '--mark': `url(${project.image})` } as CSSProperties} />
+            )}
             <span aria-hidden="true" className="project-outbound"><ControlIcon name="arrow" /></span>
           </a>
           <div className="min-w-0">
