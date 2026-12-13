@@ -8,6 +8,7 @@ import { projects, type Project } from '@/content/projects'
 import { Section } from '@/components/section'
 import { ControlIcon } from '@/components/control-icon'
 import { RepositoryStars } from '@/components/home/repository-stars'
+import { ProjectsTitle } from '@/components/home/projects-title'
 import { savePreference, useHomeLayout, useLocalPreference } from '@/lib/local-preference'
 
 type ProjectView = 'grid' | 'list'
@@ -145,7 +146,7 @@ export function ProjectGrid({ items = projects, archive = false }: { items?: Pro
             <Link href="/" className="projects-back" aria-label="Back to home">
               ←
             </Link>
-            <h1>projects</h1>
+            <h1><ProjectsTitle /></h1>
           </div>
           {viewSwitcher}
         </div>
@@ -155,7 +156,7 @@ export function ProjectGrid({ items = projects, archive = false }: { items?: Pro
   }
 
   return (
-    <Section title="Projects" order={1} className="home-projects" action={isSplitHome ? undefined : viewSwitcher}>
+    <Section title={<ProjectsTitle />} order={1} className="home-projects" action={isSplitHome ? undefined : viewSwitcher}>
       {cards}
       <Link className="more-projects" href="/projects" aria-label="See more projects">
         See more <span aria-hidden="true">→</span>

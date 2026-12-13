@@ -7,7 +7,7 @@ export function staggerStyle(order: number) {
 
 type SectionProps = {
   order: number
-  title?: string
+  title?: ReactNode
   action?: ReactNode
   className?: string
   children: ReactNode
