@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 type InlineRevealProps = {
   label: string
   children: ReactNode
-  variant?: 'diagram' | 'art' | 'monogram'
+  variant?: 'diagram' | 'art' | 'monogram' | 'portrait'
   suffix?: string
   onReveal?: () => void
 }
@@ -36,6 +36,12 @@ export function InlineReveal({ label, children, variant, suffix, onReveal }: Inl
     function position() {
       if (!panel.current || !trigger.current) return
       const bounds = trigger.current.getBoundingClientRect()
+      if (variant === 'portrait') {
+        panel.current.dataset.side = bounds.left >= 130 ? 'left'
+          : document.documentElement.clientWidth - bounds.right >= 114 ? 'right'
+          : bounds.top >= 88 ? 'top' : 'bottom'
+        return
+      }
       const width = panel.current.offsetWidth
       const height = (panel.current.firstElementChild?.scrollHeight ?? 0) + 8
       const right = document.documentElement.clientWidth - 12 - width
@@ -70,7 +76,7 @@ export function InlineReveal({ label, children, variant, suffix, onReveal }: Inl
       window.removeEventListener('resize', position)
       window.removeEventListener('scroll', position)
     }
-  }, [open])
+  }, [open, variant])
 
   return (
     <div
@@ -114,8 +120,8 @@ export function InlineReveal({ label, children, variant, suffix, onReveal }: Inl
         {label}
       </button>
       {suffix}
-      <div className="inline-panel" id={id} ref={panel} hidden={!open}>
-        {open && children}
+      <div className="inline-panel" id={id} ref={panel} hidden={!open && variant !== 'portrait'} aria-hidden={!open}>
+        {(open || variant === 'portrait') && children}
       </div>
     </div>
   )

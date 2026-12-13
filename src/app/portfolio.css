@@ -100,33 +100,57 @@
 }
 
 /* Hand-drawn words and floating illustrations */
-.butterfly .inline-trigger { font-weight: 500; color: var(--fg); text-decoration: none; }
-.butterfly .inline-panel {
-  pointer-events: none;
-  width: 96px;
-  left: 65%;
-  translate: -50% 0;
-  padding: 2px 0;
+.name-portrait .inline-trigger {
+  font-size: calc(1em + 4px);
+  font-weight: 500;
+  color: var(--fg);
+  text-decoration: none;
 }
-.butterfly .inline-panel:not([hidden]) > .drawing {
-  display: block;
-  position: relative;
-  overflow: visible;
-  height: 96px;
-  animation: glide 4s ease-in-out infinite alternate;
+@media (max-width: 340px) {
+  .name-portrait .inline-trigger { letter-spacing: -.02em; }
+}
+.name-portrait .inline-panel {
+  width: 84px;
+  padding: 0;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transform: scale(.76);
+  transition: opacity .18s, transform .3s cubic-bezier(.22,1,.36,1), visibility .18s;
+}
+.name-portrait [data-open=true] .inline-panel[data-side] {
+  visibility: visible;
+  opacity: 1;
+  transform: scale(1);
+}
+.name-portrait [data-side=left] {
+  inset: 50% 100% auto auto;
+  width: 128px;
+  translate: 0 -50%;
+  transform-origin: right center;
+}
+.name-portrait [data-side=right] {
+  inset: 50% auto auto 100%;
+  width: 108px;
+  translate: 0 -50%;
+  transform-origin: left center;
+}
+.name-portrait [data-side=top] { inset: auto auto 100% 0; }
+.name-portrait [data-side=bottom] { top: calc(100% + 30px); }
+.name-portrait .inline-panel:not([hidden]) > img {
+  width: 100%;
+  height: auto;
+  animation: none;
+  filter: url(#portrait-ink);
+}
+.dark .name-portrait .inline-panel:not([hidden]) > img {
+  filter: url(#portrait-ink) brightness(1.35) drop-shadow(0 0 5px #ffffff40);
 }
 .sprite {
   display: block;
   width: 100%;
   aspect-ratio: 1;
   background: url('/sketches.webp') 0 0 / 200% 200%;
-}
-.butterfly .sprite { animation: flutter .45s ease-in-out infinite alternate; }
-@keyframes flutter { from { transform: scaleX(.28); } to { transform: scaleX(1); } }
-@keyframes glide {
-  0% { transform: translate(-40%, 10%) rotate(-30deg) scale(.5); }
-  50% { transform: translate(50%, -45%) rotate(50deg) scale(.72); }
-  100% { transform: translate(-10%, -80%) rotate(-40deg) scale(.6); }
 }
 
 .github-line { position: relative; }
@@ -355,7 +379,7 @@ body:has(.pond) { overflow-x: clip; }
   .game-note { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .butterfly *, .butterfly .drawing, .pond *, .game-note *, .pond-game *, .project-card * {
+  .name-portrait *, .pond *, .game-note *, .pond-game *, .project-card * {
     animation: none !important;
     transition: none !important;
   }
