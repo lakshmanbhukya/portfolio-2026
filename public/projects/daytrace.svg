@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-labelledby="title">
+  <title id="title">Daytrace writes lines across an open journal with a ribbon bookmark</title>
+  <style>
+    svg { --paper: #f9e9e8; --edge: #d9b5b5; --page: #fff9f0; --ink: #833e51; --line: #bb8190; --accent: #bf5874; --wash: #edcbce; }
+    @media (prefers-color-scheme: dark) {
+      svg { --paper: #302026; --edge: #69424c; --page: #3b292e; --ink: #f1bdc9; --line: #b78491; --accent: #f687a5; --wash: #55353e; }
+    }
+    @keyframes write { from { stroke-dashoffset: 170; } to { stroke-dashoffset: 0; } }
+    @keyframes unfurl { from { transform: scaleY(.35); } to { transform: scaleY(1); } }
+    @keyframes sparkle { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+    @media (prefers-reduced-motion: no-preference) {
+      .writing { stroke-dasharray: 170; animation: write .85s var(--delay) ease-out both; }
+      .ribbon { transform-box: fill-box; transform-origin: top; animation: unfurl 1.2s .25s cubic-bezier(.22,1,.36,1) both; }
+      .spark { animation: sparkle 1.4s .25s 2 both; }
+    }
+  </style>
+  <defs>
+    <radialGradient id="field">
+      <stop stop-color="var(--page)"/>
+      <stop offset="1" stop-color="var(--paper)"/>
+    </radialGradient>
+    <pattern id="dots" width="17" height="17" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="var(--edge)" opacity=".72"/>
+    </pattern>
+  </defs>
+  <path fill="url(#field)" d="M0 0h640v360H0z"/>
+  <path fill="url(#dots)" d="M0 0h640v360H0z"/>
+  <ellipse cx="320" cy="286" rx="174" ry="24" fill="var(--wash)" opacity=".48"/>
+  <path d="M151 115q79-22 169 13 90-35 169-13l12 142q-83-19-181 17-98-36-181-17z" fill="var(--wash)" stroke="var(--edge)" stroke-width="2"/>
+  <path d="M160 98q76-17 160 20 84-37 160-20l10 145q-81-20-170 18-89-38-170-18z" fill="var(--page)" stroke="var(--edge)" stroke-width="2"/>
+  <path d="M320 119v141m-166-26q78-16 166 19 88-35 166-19" fill="none" stroke="var(--edge)" stroke-width="2"/>
+  <path class="ribbon" d="M422 96q12-1 24 0l2 75-13-9-12 10z" fill="var(--accent)"/>
+  <path d="M187 133q35-3 64 7" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
+  <g fill="none" stroke="var(--line)" stroke-width="2.8" stroke-linecap="round">
+    <path class="writing" style="--delay: .12s" d="M187 151q53-3 105 16"/>
+    <path class="writing" style="--delay: .34s" d="M185 168q44-3 90 12"/>
+    <path class="writing" style="--delay: .5s" d="M184 185q53-2 106 17"/>
+    <path class="writing" style="--delay: .66s" d="M182 201q38-3 75 8"/>
+    <path class="writing" style="--delay: .82s" d="M348 151q34-13 60-14"/>
+    <path class="writing" style="--delay: .98s" d="M348 169q33-12 58-14"/>
+    <path class="writing" style="--delay: 1.14s" d="M347 189q52-20 106-16"/>
+    <path class="writing" style="--delay: 1.3s" d="M347 206q39-14 76-16"/>
+  </g>
+  <g fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round">
+    <path class="spark" d="M114 124v20m-10-10h20M516 95v22m-11-11h22M543 209v13m-6.5-6.5h13"/>
+    <path d="M119 227c-13-4-19-16-16-30-10 10-7 29 7 36 8 4 16 3 23-2-4-1-9-2-14-4z" stroke="var(--line)"/>
+  </g>
+</svg>

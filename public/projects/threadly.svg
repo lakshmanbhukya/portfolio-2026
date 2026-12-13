@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-labelledby="title">
+  <title id="title">Threadly organizes nested discussions and live replies</title>
+  <style>
+    svg { --paper: #fdf3e4; --edge: #e9cfa8; --panel: #fffcf7; --ink: #6f4915; --line: #bd9053; --accent: #c88625; --wash: #f7e1bd; }
+    @media (prefers-color-scheme: dark) {
+      svg { --paper: #2b2114; --edge: #61492b; --panel: #352919; --ink: #fde1b4; --line: #b48a54; --accent: #f1af4d; --wash: #4d391f; }
+    }
+  </style>
+  <defs>
+    <radialGradient id="field">
+      <stop stop-color="var(--panel)"/>
+      <stop offset="1" stop-color="var(--paper)"/>
+    </radialGradient>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="var(--edge)" opacity=".7"/>
+    </pattern>
+  </defs>
+  <path fill="url(#field)" d="M0 0h640v360H0z"/>
+  <path fill="url(#dots)" d="M0 0h640v360H0z"/>
+  <path d="M148 112v138c0 16 12 28 28 28h46" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M148 184h44" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
+  <rect x="116" y="72" width="380" height="66" rx="18" fill="var(--panel)" stroke="var(--edge)" stroke-width="2"/>
+  <circle cx="152" cy="105" r="14" fill="var(--wash)" stroke="var(--accent)" stroke-width="2"/>
+  <path d="M182 97h180M182 114h118" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
+  <rect x="192" y="156" width="320" height="58" rx="16" fill="var(--panel)" stroke="var(--edge)" stroke-width="2"/>
+  <circle cx="224" cy="185" r="12" fill="var(--wash)" stroke="var(--line)" stroke-width="2"/>
+  <path d="M250 178h164M250 194h98" fill="none" stroke="var(--line)" stroke-width="3.5" stroke-linecap="round"/>
+  <rect x="222" y="232" width="290" height="56" rx="16" fill="var(--panel)" stroke="var(--accent)" stroke-width="2"/>
+  <circle cx="252" cy="260" r="11" fill="var(--accent)"/>
+  <path d="M276 253h152M276 268h88" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

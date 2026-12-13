@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-labelledby="title">
+  <title id="title">ReWear connects circular wardrobe listings with swap matches</title>
+  <style>
+    svg { --paper: #e8f1fb; --edge: #b7d0ec; --panel: #f8fbff; --ink: #1d4675; --line: #6b94c1; --accent: #3174c2; --wash: #cde0f6; }
+    @media (prefers-color-scheme: dark) {
+      svg { --paper: #132234; --edge: #2b4a6e; --panel: #192b42; --ink: #b8d8fc; --line: #6a8eb8; --accent: #6aa9f2; --wash: #223c5c; }
+    }
+  </style>
+  <defs>
+    <radialGradient id="field">
+      <stop stop-color="var(--panel)"/>
+      <stop offset="1" stop-color="var(--paper)"/>
+    </radialGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0v24" fill="none" stroke="var(--edge)" opacity=".4"/>
+    </pattern>
+  </defs>
+  <path fill="url(#field)" d="M0 0h640v360H0z"/>
+  <path fill="url(#grid)" d="M0 0h640v360H0z"/>
+  <g fill="none" stroke="var(--edge)">
+    <circle cx="320" cy="180" r="118" stroke-dasharray="4 7"/>
+    <path d="M48 180h544" opacity=".55"/>
+  </g>
+  <rect x="86" y="108" width="144" height="144" rx="22" fill="var(--panel)" stroke="var(--edge)" stroke-width="2"/>
+  <rect x="410" y="108" width="144" height="144" rx="22" fill="var(--panel)" stroke="var(--edge)" stroke-width="2"/>
+  <path d="M126 150h64l10 16-14 10-6-8v44h-44v-44l-6 8-14-10Z" fill="var(--wash)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M450 150h64l10 16-14 10-6-8v44h-44v-44l-6 8-14-10Z" fill="var(--wash)" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M254 156c36-28 96-28 132 0m-14-4 14 4-4-14M386 204c-36 28-96 28-132 0m14 4-14-4 4 14" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

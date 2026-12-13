@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-labelledby="title">
+  <title id="title">Three original bot avatars orbit a central avatar</title>
+  <style>
+    svg { --paper: #efebff; --edge: #c8baf4; --panel: #fcfaff; --ink: #382675; --accent: #7558d4; --head: #bba8fa; --peach: #ffd5bb; --mint: #b7e9dc; }
+    @media (prefers-color-scheme: dark) {
+      svg { --paper: #221b39; --edge: #534575; --panel: #2a2245; --ink: #301e68; --accent: #bba3ff; --head: #a488f0; --peach: #f6af85; --mint: #9bdacb; }
+    }
+    .panel { fill: var(--panel); stroke: var(--edge); }
+    @keyframes arrive { from { opacity: .55; transform: translateY(12px) scale(.92); } to { opacity: 1; transform: none; } }
+    @keyframes blink { 0%, 47%, 57%, 100% { transform: scaleY(1); } 52% { transform: scaleY(.12); } }
+    @keyframes orbit { from { transform: rotate(-28deg); } to { transform: rotate(0); } }
+    @media (prefers-reduced-motion: no-preference) {
+      .avatar { transform-box: fill-box; transform-origin: center; animation: arrive 1s var(--delay, 0s) cubic-bezier(.22,1,.36,1) both; }
+      .eyes { transform-box: fill-box; transform-origin: center; animation: blink 1.4s .45s both; }
+      .orbit { transform-origin: 320px 180px; animation: orbit 2.2s cubic-bezier(.22,1,.36,1) both; }
+    }
+  </style>
+  <defs>
+    <radialGradient id="field">
+      <stop stop-color="var(--panel)"/>
+      <stop offset="1" stop-color="var(--paper)"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#field)" d="M0 0h640v360H0z"/>
+  <g fill="none" stroke="var(--edge)">
+    <ellipse cx="320" cy="180" rx="240" ry="108"/>
+    <ellipse cx="320" cy="180" rx="194" ry="135" stroke-dasharray="3 8"/>
+    <path d="M41 180h558M320 26v308" opacity=".52"/>
+  </g>
+  <g class="orbit" fill="var(--accent)">
+    <circle cx="173" cy="86" r="5"/>
+    <circle cx="473" cy="269" r="5"/>
+    <circle cx="320" cy="45" r="3"/>
+    <circle cx="320" cy="315" r="3"/>
+  </g>
+  <g class="avatar" style="--delay: .16s">
+    <rect class="panel" x="104" y="132" width="96" height="96" rx="26" stroke-width="2"/>
+    <path d="M124 174q0-11 11-11h34q11 0 11 11v19q0 11-11 11h-34q-11 0-11-11z" fill="var(--mint)"/>
+    <path d="M152 164v-10m-4 0h8m-15 32 3-4 3 4m10 0 3-4 3 4" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g class="avatar">
+    <rect class="panel" x="221" y="81" width="198" height="198" rx="52" stroke-width="2"/>
+    <path d="M246 169q0-38 38-38h72q38 0 38 38v34q0 34-34 34h-80q-34 0-34-34z" fill="var(--head)"/>
+    <path d="M320 132v-14m-8-3a8 8 0 1 0 16 0 8 8 0 1 0-16 0" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="264" y="157" width="112" height="51" rx="24" fill="var(--ink)"/>
+    <g class="eyes" fill="#fff5ff">
+      <rect x="286" y="174" width="12" height="17" rx="6"/>
+      <rect x="342" y="174" width="12" height="17" rx="6"/>
+    </g>
+    <path d="M308 220h24" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" opacity=".52"/>
+  </g>
+  <g class="avatar" style="--delay: .32s">
+    <rect class="panel" x="440" y="132" width="96" height="96" rx="26" stroke-width="2"/>
+    <circle cx="488" cy="182" r="27" fill="var(--peach)"/>
+    <path d="M475 176h1m24 0h1m-21 11q8 8 16 0" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="m507 154 2-6m3 10 6-2" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+</svg>

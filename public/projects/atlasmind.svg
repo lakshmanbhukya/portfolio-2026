@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-labelledby="title">
+  <title id="title">AtlasMind turns a question into a database result and chart</title>
+  <style>
+    svg { --paper: #e6f7f0; --edge: #a8dec8; --panel: #f8fffc; --ink: #12624e; --line: #66ac99; --accent: #13a882; --wash: #c7eddf; }
+    @media (prefers-color-scheme: dark) {
+      svg { --paper: #102823; --edge: #235044; --panel: #142f29; --ink: #a9ebd6; --line: #558e7f; --accent: #55d8b0; --wash: #204c40; }
+    }
+    .edge { stroke: var(--edge); }
+    .panel { fill: var(--panel); stroke: var(--edge); }
+    .ink { stroke: var(--ink); }
+    .accent { fill: var(--accent); }
+    @keyframes signal { from { stroke-dashoffset: 184; opacity: 0; } 25% { opacity: 1; } to { stroke-dashoffset: -184; opacity: 0; } }
+    @keyframes grow { from { transform: scaleY(.14); } to { transform: scaleY(1); } }
+    @keyframes ping { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+    @media (prefers-reduced-motion: no-preference) {
+      .signal { animation: signal 2s .18s both; }
+      .bar { transform-box: fill-box; transform-origin: bottom; animation: grow .85s cubic-bezier(.22,1,.36,1) both; animation-delay: var(--delay); }
+      .core { animation: ping 1.25s .36s 2; }
+    }
+  </style>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0v24" class="edge" fill="none" opacity=".42"/>
+    </pattern>
+    <radialGradient id="field">
+      <stop stop-color="var(--panel)"/>
+      <stop offset="1" stop-color="var(--paper)"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#field)" d="M0 0h640v360H0z"/>
+  <path fill="url(#grid)" d="M0 0h640v360H0z"/>
+  <g fill="none" class="edge">
+    <circle cx="320" cy="180" r="111"/>
+    <circle cx="320" cy="180" r="131" stroke-dasharray="3 8"/>
+    <path d="M36 180h568M320 28v304" opacity=".58"/>
+  </g>
+  <path d="M191 180h59m140 0h58" fill="none" stroke="var(--line)" stroke-width="2.5"/>
+  <path class="signal" d="M191 180h59m140 0h58" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="12 172" opacity="0"/>
+  <rect class="panel" x="62" y="131" width="132" height="98" rx="20" stroke-width="2"/>
+  <path d="M85 183h8l5-16 8 30 9-35 7 21h12" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M144 175h28m-28 15h17" fill="none" stroke="var(--line)" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+  <rect class="panel" x="251" y="111" width="138" height="138" rx="34" stroke-width="2"/>
+  <circle cx="320" cy="180" r="49" fill="var(--wash)" class="core"/>
+  <g fill="none" class="ink" stroke-width="3" stroke-linecap="round">
+    <ellipse cx="320" cy="160" rx="27" ry="10"/>
+    <path d="M293 160v41c0 6 12 10 27 10s27-4 27-10v-41m-54 21c0 6 12 10 27 10s27-4 27-10"/>
+  </g>
+  <rect class="panel" x="446" y="120" width="132" height="120" rx="22" stroke-width="2"/>
+  <path d="M467 214h90m-90-22h90m-90-22h90m-90-22h90" fill="none" class="edge"/>
+  <g class="accent">
+    <rect class="bar" style="--delay: .56s" x="473" y="190" width="13" height="24" rx="3" opacity=".66"/>
+    <rect class="bar" style="--delay: .72s" x="493" y="174" width="13" height="40" rx="3" opacity=".8"/>
+    <rect class="bar" style="--delay: .88s" x="513" y="181" width="13" height="33" rx="3" opacity=".72"/>
+    <rect class="bar" style="--delay: 1.04s" x="533" y="152" width="13" height="62" rx="3"/>
+  </g>
+  <g class="accent">
+    <circle cx="216" cy="180" r="4"/>
+    <circle cx="423" cy="180" r="4"/>
+    <circle cx="320" cy="69" r="3.5"/>
+    <circle cx="320" cy="291" r="3.5"/>
+  </g>
+</svg>
