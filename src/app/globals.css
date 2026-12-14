@@ -268,7 +268,13 @@ pre code {
 .dark .github-heatmap [data-level="4"] { background: #7dd3fc; }
 
 .project-collection { display: grid; gap: 1.5rem; }
-.project-card { display: grid; align-content: start; gap: 0.75rem; min-width: 0; }
+.project-card {
+  --preview-motion: 560ms cubic-bezier(.25, .75, .25, 1);
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  min-width: 0;
+}
 .project-shot {
   --project-ink: color-mix(in srgb, var(--project-tint), var(--fg) 48%);
   position: relative;
@@ -279,7 +285,7 @@ pre code {
   border-radius: 0.75rem;
   color: var(--project-ink);
   background: color-mix(in srgb, var(--project-tint) 13%, var(--page));
-  transition: border-color 160ms ease-out, transform 170ms ease-out;
+  transition: border-color 200ms ease-out, transform 320ms cubic-bezier(.25, .75, .25, 1);
 }
 
 .project-shot[data-project="atlasmind"] { --project-tint: #36a78d; }
@@ -339,13 +345,19 @@ pre code {
   position: absolute;
   inset: 0;
   background: var(--page) var(--light-screen) top center / cover no-repeat;
-  transform: translateY(101%) scale(.89);
+  transform: translateY(52%) scale(.88);
   border-radius: .7rem;
-  transition: transform 420ms cubic-bezier(.22, 1, .36, 1);
+  transition: transform var(--preview-motion);
 }
 
 .dark .deck-screen { background-image: var(--dark-screen); }
-.deck-logo + .deck-screen { transform: translateY(52%) scale(.88); }
+
+/* Fade subsequent screens out before the cover settles back into place. */
+.deck-screen + .deck-screen {
+  opacity: 0;
+  transform: translateY(5%);
+  transition: opacity var(--fade-duration, 180ms) ease-out, transform var(--preview-motion);
+}
 
 .deck-dots,
 .deck-dots span {
@@ -358,8 +370,8 @@ pre code {
   right: .35rem;
   bottom: .35rem;
   display: grid;
-  gap: 4px;
-  padding: 5px 4px;
+  gap: 8px;
+  padding: 8px 4px;
   background: color-mix(in srgb, var(--page) 85%, transparent);
   opacity: 0;
   transition: opacity 160ms ease-out;
@@ -381,6 +393,8 @@ pre code {
 @media (prefers-reduced-motion: no-preference) {
   .project-card:is(:hover, :focus-within) .deck-screen {
     transform: none;
+    opacity: 1;
+    --fade-duration: 420ms;
     transition-delay: var(--delay);
   }
 
@@ -394,11 +408,11 @@ pre code {
 }
 
 @keyframes deck-step {
-  12%, 88% { height: 12px; opacity: 1; }
+  16%, 84% { transform: scaleY(2.5); opacity: 1; }
 }
 
 @keyframes deck-last {
-  to { height: 12px; opacity: 1; }
+  to { transform: scaleY(2.5); opacity: 1; }
 }
 
 .project-outbound {

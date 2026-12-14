@@ -544,7 +544,7 @@ body:has(.pond) { overflow-x: clip; }
 }
 [data-view=grid] .project-shot::before,
 [data-view=grid] .project-mark {
-  transition: transform .46s cubic-bezier(.22,1,.36,1), opacity .22s;
+  transition: transform var(--preview-motion), opacity .26s;
 }
 [data-view=grid] .project-card:is(:hover,:focus-within) .project-shot::before,
 [data-view=grid] .project-card:is(:hover,:focus-within) .project-mark {
@@ -559,7 +559,7 @@ body:has(.pond) { overflow-x: clip; }
   border-radius: 12px;
   box-shadow: 0 0 0 1px #0001, 0 4px 16px #0001;
   transform: translateY(52%) scale(.88);
-  transition: transform .52s cubic-bezier(.22,1,.36,1);
+  transition: transform var(--preview-motion);
 }
 [data-view=grid] .project-card:is(:hover,:focus-within) .project-shot::after {
   opacity: 1;
