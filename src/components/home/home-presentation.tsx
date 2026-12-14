@@ -5,10 +5,8 @@ import { useHomeLayout } from '@/lib/local-preference'
 import { site } from '@/content/site'
 import { LotusPond } from '@/components/home/lotus-pond'
 
-const MAX_REVEAL = 36
-const WHEEL_DISTANCE = 380
-const TOUCH_DISTANCE = 160
-const HOLD_MS = 1800
+const WHEEL_DISTANCE = 180
+const TOUCH_DISTANCE = 72
 
 export function HomePresentation({ children }: { children: ReactNode }) {
   const [layout] = useHomeLayout()
@@ -17,40 +15,28 @@ export function HomePresentation({ children }: { children: ReactNode }) {
   useEffect(() => {
     let progress = 0
     let lastTouchY: number | null = null
-    let hideTimer: ReturnType<typeof setTimeout> | undefined
+    let resetTimer: ReturnType<typeof setTimeout> | undefined
 
     const isAtBottom = () =>
       !document.querySelector('dialog[open]') &&
       document.documentElement.scrollHeight - (window.scrollY + window.innerHeight) <= 3
 
-    const apply = (next: number, isDragging = false) => {
+    const apply = (next: number) => {
+      clearTimeout(resetTimer)
       progress = Math.min(1, next)
-      const el = pond.current
-      if (!el) return
-      const open = progress === 1
-      // Ease into and out of the lift without a jump at the threshold.
-      const reveal = MAX_REVEAL * progress * progress * (3 - 2 * progress)
-      el.style.setProperty('--pond-reveal', `${reveal}px`)
-      el.dataset.revealed = String(open)
-      el.dataset.dragging = String(isDragging && !open)
-    }
-
-    const scheduleReset = () => {
-      clearTimeout(hideTimer)
-      hideTimer = setTimeout(() => apply(0), progress === 1 ? HOLD_MS : 400)
+      if (pond.current) pond.current.dataset.revealed = String(progress === 1)
     }
 
     const onWheel = (event: WheelEvent) => {
       if (event.ctrlKey) return
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1
       if (event.deltaY < 0) {
-        clearTimeout(hideTimer)
         if (progress > 0) apply(0)
         return
       }
       if (event.deltaY > 0 && isAtBottom()) {
-        apply(progress + Math.min(0.3, event.deltaY * unit / WHEEL_DISTANCE))
-        scheduleReset()
+        apply(progress + event.deltaY * unit / WHEEL_DISTANCE)
+        if (progress < 1) resetTimer = setTimeout(() => apply(0), 400)
       }
     }
 
@@ -64,20 +50,17 @@ export function HomePresentation({ children }: { children: ReactNode }) {
       const dy = lastTouchY - y
       lastTouchY = y
       if (dy < -4) {
-        clearTimeout(hideTimer)
         if (progress > 0) apply(0)
         return
       }
       if (dy > 0 && isAtBottom()) {
-        clearTimeout(hideTimer)
-        apply(progress + dy / TOUCH_DISTANCE, true)
+        apply(progress + dy / TOUCH_DISTANCE)
       }
     }
 
     const onTouchEnd = () => {
       lastTouchY = null
-      if (progress === 1) scheduleReset()
-      else if (progress > 0) apply(0)
+      if (progress > 0 && progress < 1) apply(0)
     }
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -87,19 +70,16 @@ export function HomePresentation({ children }: { children: ReactNode }) {
         return
       }
       if (event.key === 'ArrowUp' || event.key === 'PageUp' || event.key === 'Home') {
-        clearTimeout(hideTimer)
         if (progress > 0) apply(0)
         return
       }
       if ((event.key === 'ArrowDown' || event.key === 'PageDown' || event.key === 'End' || event.key === ' ') && isAtBottom()) {
         apply(1)
-        scheduleReset()
       }
     }
 
     const onScroll = () => {
       if (progress > 0 && document.documentElement.scrollHeight - (window.scrollY + window.innerHeight) > 6) {
-        clearTimeout(hideTimer)
         apply(0)
       }
     }
@@ -113,7 +93,7 @@ export function HomePresentation({ children }: { children: ReactNode }) {
     window.addEventListener('scroll', onScroll, { passive: true })
 
     return () => {
-      clearTimeout(hideTimer)
+      clearTimeout(resetTimer)
       window.removeEventListener('wheel', onWheel)
       window.removeEventListener('touchstart', onTouchStart)
       window.removeEventListener('touchmove', onTouchMove)
@@ -130,7 +110,9 @@ export function HomePresentation({ children }: { children: ReactNode }) {
         {children}
       </main>
       <footer className="pond" ref={pond}>
-        <p>© 2026 {site.name}. All rights reserved.</p>
+        <p>
+          <span>© 2026 {site.name}. <br className="md:hidden" />All rights reserved. Not for reuse or copying.</span>
+        </p>
         <LotusPond />
       </footer>
     </>

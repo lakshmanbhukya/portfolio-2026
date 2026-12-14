@@ -309,10 +309,10 @@ body:has(.pond) { overflow-x: clip; }
   isolation: isolate;
   overflow: clip;
   margin-inline: calc(50% - 50vw);
-  /* Keep the upper fade inside the footer throughout the 36px lift. */
+  /* Keep the upper fade inside the footer throughout the lift. */
   margin-top: 48px;
-  padding-top: 48px;
-  --pond-reveal: 0px;
+  padding-top: max(48px, var(--notice-height));
+  --notice-height: 40px;
 }
 .pond p {
   position: absolute;
@@ -321,11 +321,13 @@ body:has(.pond) { overflow-x: clip; }
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 36px;
+  height: var(--notice-height);
+  background: var(--page);
   padding: 0 16px;
   text-align: center;
-  font-size: 12px;
-  line-height: 16px;
+  text-wrap: balance;
+  font-size: 14px;
+  line-height: 20px;
   color: var(--muted);
   opacity: 0;
   transform: translateY(6px);
@@ -337,16 +339,27 @@ body:has(.pond) { overflow-x: clip; }
   transition-delay: .1s;
 }
 .water {
+  --top-fade: 12%;
+  --bottom-fade: 80px;
   position: relative;
   z-index: 1;
   height: 480px;
-  mask-image: linear-gradient(transparent, black 12%);
+  mask-image: linear-gradient(transparent, black var(--top-fade));
   pointer-events: none;
-  transform: translateY(calc(var(--pond-reveal) * -1));
   transition: transform .46s cubic-bezier(.25, .8, .3, 1);
 }
-.pond[data-dragging="true"] .water {
-  transition: none;
+.water::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--bottom-fade);
+  background: linear-gradient(transparent, var(--page));
+  opacity: 0;
+  transition: opacity .4s ease-out;
+}
+.pond[data-revealed="true"] .water::after { opacity: 1; }
+.pond[data-revealed="true"] .water {
+  transform: translateY(calc(-1 * var(--notice-height)));
 }
 .water canvas {
   position: absolute;
@@ -355,10 +368,14 @@ body:has(.pond) { overflow-x: clip; }
   height: 100%;
 }
 @media (max-width: 767px) {
-  .water { height: 256px; }
+  .pond { --notice-height: 56px; }
+  .pond p { font-size: 13px; }
+  .water { height: 256px; --bottom-fade: 38px; }
 }
 .dark .water {
-  mask-image: linear-gradient(transparent, black 45%);
+  --top-fade: 45%;
+}
+.dark .water canvas {
   filter: brightness(.48) contrast(1.16) saturate(1.35);
 }
 .dark .fireflies {
@@ -379,7 +396,7 @@ body:has(.pond) { overflow-x: clip; }
   .game-note { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .name-portrait *, .pond *, .game-note *, .pond-game *, .project-card * {
+  .name-portrait *, .pond *, .water::after, .game-note *, .pond-game *, .project-card * {
     animation: none !important;
     transition: none !important;
   }
