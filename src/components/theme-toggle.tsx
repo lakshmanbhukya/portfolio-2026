@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useSyncExternalStore } from 'react'
+import { transition } from '@/lib/motion'
 import { applyTheme, readTheme, THEME_COLORS, THEME_STORAGE_KEY, type Theme } from '@/lib/theme-script'
 
 const nextTheme: Record<Theme, Theme> = { light: 'blueprint', blueprint: 'dark', dark: 'light' }
@@ -32,12 +33,7 @@ export function ThemeToggle() {
   const label = `${labels[theme]} theme. Switch to ${labels[next]}`
 
   function chooseTheme() {
-    const update = () => applyTheme(next, THEME_COLORS, true)
-    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.startViewTransition(update)
-    } else {
-      update()
-    }
+    transition('theme', () => applyTheme(next, THEME_COLORS, true))
     try {
       localStorage.setItem(THEME_STORAGE_KEY, next)
     } catch {

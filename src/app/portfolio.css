@@ -147,11 +147,27 @@
   transform: scale(1.18);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
 }
-::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-::view-transition-new(root) { animation: sunrise .62s cubic-bezier(.55,0,.2,1); }
-@keyframes sunrise {
-  from { clip-path: circle(0 at calc(100% - 30px) 34px); }
-  to { clip-path: circle(150% at calc(100% - 30px) 34px); }
+[data-transition=layout] .home-sidebar { view-transition-name: intro; }
+[data-transition=layout] .home-projects { view-transition-name: projects; }
+[data-transition=layout]::view-transition-group(*) {
+  animation-duration: .55s;
+  animation-timing-function: cubic-bezier(.32,.72,0,1);
+}
+[data-transition=theme]::view-transition-old(root) { animation: none; }
+[data-transition=theme]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  transform-origin: top;
+  animation: unfold-theme .55s var(--ease-out);
+}
+[data-transition=theme][data-theme=blueprint]::view-transition-new(root) {
+  animation-name: develop-blueprint;
+}
+@keyframes unfold-theme {
+  from { transform: scaleY(.35); opacity: 0; }
+  25% { opacity: 1; }
+}
+@keyframes develop-blueprint {
+  from { filter: blur(8px); opacity: .4; }
 }
 
 /* Hand-drawn words and floating illustrations */

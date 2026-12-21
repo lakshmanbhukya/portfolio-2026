@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { GithubIcon, VolumeHighIcon, VolumeMute01Icon, RoboticIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
+import { transition } from '@/lib/motion'
 import { useHomeLayout } from '@/lib/local-preference'
 import { ControlIcon } from '@/components/control-icon'
 import { ThemeToggle } from '@/components/theme-toggle'
@@ -11,6 +12,10 @@ import { ThemeToggle } from '@/components/theme-toggle'
 export function PresentationControls({ home, reader }: { home: boolean; reader: ReactNode }) {
   const [layout, saveLayout] = useHomeLayout()
   const split = layout === 'split'
+  const toggleLayout = useCallback(() => {
+    transition('layout', () => saveLayout(split ? 'stacked' : 'split'))
+  }, [saveLayout, split])
+
   const [sound, setSound] = useState(false)
   const audio = useRef<AudioContext | null>(null)
 
@@ -85,7 +90,7 @@ export function PresentationControls({ home, reader }: { home: boolean; reader: 
 
       if (key === 'l' && window.matchMedia('(min-width: 64rem)').matches) {
         event.preventDefault()
-        saveLayout(split ? 'stacked' : 'split')
+        toggleLayout()
       } else if (key === 'm') {
         event.preventDefault()
         toggleSound()
@@ -94,7 +99,7 @@ export function PresentationControls({ home, reader }: { home: boolean; reader: 
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [closeReader, home, openReader, saveLayout, split, toggleSound])
+  }, [closeReader, home, openReader, toggleLayout, toggleSound])
 
   return (
     <div role="group" aria-label="Portfolio presentation" className="presentation-controls">
@@ -106,7 +111,7 @@ export function PresentationControls({ home, reader }: { home: boolean; reader: 
           <button ref={trigger} type="button" aria-keyshortcuts="r" className="icon-control" aria-label="Text view" aria-haspopup="dialog" aria-expanded={readerOpen} data-tooltip="Text view (R)" onClick={() => (readerOpen ? closeReader() : openReader())}>
             <HugeiconsIcon icon={RoboticIcon} size={20} />
           </button>
-          <button type="button" aria-keyshortcuts="l" className="icon-control desktop-layout-control" aria-label="Split layout" aria-pressed={split} data-tooltip="Split layout (L)" onClick={() => saveLayout(split ? 'stacked' : 'split')}>
+          <button type="button" aria-keyshortcuts="l" className="icon-control desktop-layout-control" aria-label="Split layout" aria-pressed={split} data-tooltip="Split layout (L)" onClick={toggleLayout}>
             <ControlIcon name="split" size={20} />
           </button>
           <button type="button" aria-keyshortcuts="m" className="icon-control" aria-label={sound ? 'Mute sound' : 'Enable sound'} aria-pressed={sound} data-tooltip={sound ? 'Mute sound (M)' : 'Enable sound (M)'} onClick={toggleSound}>
