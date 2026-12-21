@@ -170,53 +170,6 @@
   from { filter: blur(8px); opacity: .4; }
 }
 
-/* Hand-drawn words and floating illustrations */
-.name-portrait .inline-trigger {
-  font-size: inherit;
-  font-weight: 500;
-  color: var(--fg);
-  text-decoration: none;
-}
-@media (max-width: 340px) {
-  .name-portrait .inline-trigger { letter-spacing: -.02em; }
-}
-.name-portrait .inline-panel {
-  width: 84px;
-  padding: 0;
-  pointer-events: none;
-  visibility: hidden;
-  opacity: 0;
-  transform: scale(.76);
-  transition: opacity .18s, transform .3s cubic-bezier(.22,1,.36,1), visibility .18s;
-}
-.name-portrait [data-open=true] .inline-panel[data-side] {
-  visibility: visible;
-  opacity: 1;
-  transform: scale(1);
-}
-.name-portrait [data-side=left] {
-  inset: 50% 100% auto auto;
-  width: 128px;
-  translate: 0 -50%;
-  transform-origin: right center;
-}
-.name-portrait [data-side=right] {
-  inset: 50% auto auto 100%;
-  width: 108px;
-  translate: 0 -50%;
-  transform-origin: left center;
-}
-.name-portrait [data-side=top] { inset: auto auto 100% 0; }
-.name-portrait [data-side=bottom] { top: calc(100% + 30px); }
-.name-portrait .inline-panel:not([hidden]) > img {
-  width: 100%;
-  height: auto;
-  animation: none;
-  filter: url(#portrait-ink);
-}
-.dark .name-portrait .inline-panel:not([hidden]) > img {
-  filter: url(#portrait-ink) brightness(1.35) drop-shadow(0 0 5px #ffffff40);
-}
 .sprite {
   display: block;
   width: 100%;
@@ -707,119 +660,122 @@ body:has(.pond) { overflow-x: clip; }
   }
 }
 
-/* Title illustrations stay outside the line box and never capture the pointer. */
-.role-sketch {
-  display: flex;
-  gap: .25em;
+/* Keep the hit area fixed while the artwork animates outside the line. */
+.identity button {
   position: relative;
-  width: fit-content;
-}
-.role-sketch button {
   cursor: pointer;
+  --draw-ease: cubic-bezier(.65,0,.35,1);
+}
+.name-portrait { font-weight: 500; color: var(--fg); }
+.name-portrait img { width: 100%; scale: 1.24; filter: url(#portrait-ink); }
+.dark .name-portrait img { filter: url(#portrait-ink) brightness(1.35) drop-shadow(0 0 5px #ffffff40); }
+.role-sketch { display: flex; gap: .25em; }
+.role-sketch button {
+  cursor: help;
   text-decoration: underline dashed color-mix(in srgb, var(--ink) 45%, transparent);
-  transition: text-decoration-color .32s var(--ease-standard);
   text-underline-offset: 4px;
   text-decoration-thickness: 1px;
+  transition: color .32s var(--ease-standard), text-decoration-color .32s var(--ease-standard);
 }
 .full-stack { --ink: #a64b24; }
 .technical { --ink: #235ca7; }
 .dark .full-stack { --ink: #ffab78; }
 .dark .technical { --ink: #91bfff; }
-.role-sketch button[aria-pressed=true] { text-decoration-color: transparent; }
-.role-sketch span { display: block; position: relative; transition: color .18s; }
-.role-sketch span::after {
-  content: attr(data-label) / '';
-  position: absolute;
-  inset: 0;
-  color: var(--ink);
-  clip-path: inset(0 100% 0 0);
-  transition: clip-path .22s;
-}
-.full-stack span::after { font: 600 1.24em/1.31 var(--hand); }
-.technical span::after {
-  inset-inline: -5px;
-  font-weight: 550;
-  background: linear-gradient(#6399d45c,#6399d45c) left 32% / 100% 1px no-repeat,
-    linear-gradient(#6399d45c,#6399d45c) left 78% / 100% 1px no-repeat;
-}
-.role-sketch [aria-pressed=true] span { color: transparent; }
-.role-sketch [aria-pressed=true] span::after {
-  clip-path: inset(0);
-  transition: clip-path .36s cubic-bezier(.22,.72,.32,1);
-}
-.role-sketch svg {
+.role-sketch [aria-expanded=true] { color: transparent; text-decoration-color: transparent; }
+.sketch-art, .role-lettering {
+  display: none;
   position: absolute;
   pointer-events: none;
   color: var(--ink);
-  overflow: visible;
   opacity: 0;
-  transition: opacity .18s;
+  transition: opacity .15s ease-in-out, display .15s allow-discrete;
 }
-.role-sketch [aria-pressed=true] svg { opacity: 1; }
-.app-stack {
-  width: 76px;
-  left: 0;
-  bottom: 200%;
+.role-lettering { inset: 0; width: 100%; height: 100%; overflow: visible; text-align: left; }
+.sketch-art {
+  --offset: translateY(-4px) scale(.96);
+  top: calc(100% + 8px);
+  left: 50%;
+  translate: -50% 0;
+  width: 96px;
+  transform-origin: center -8px;
+  transform: var(--offset);
+  transition: opacity .12s var(--ease-out), transform .12s var(--ease-out), display .12s allow-discrete;
 }
-@media (min-width: 641px) {
-  .app-stack {
-    left: calc(100% + 88px);
-    bottom: -6px;
+.sketch-art svg { overflow: visible; }
+@media (max-width: 1023px), (hover: none) {
+  .sketch-art {
+    z-index: 1;
+    background: var(--page);
+    box-shadow: 0 0 12px 6px var(--page);
   }
+  .name-portrait .sketch-art { top: calc(200% + 8px); }
 }
-@media (min-width: 880px) {
-  .app-stack {
-    width: 100px;
-    left: auto;
-    right: 100%;
+@media (min-width: 1024px) and (hover: hover) {
+  .sketch-art {
+    --offset: translateX(6px) scale(.96);
+    inset: 50% calc(100% + 12px) auto auto;
+    translate: 0 -50%;
+    transform-origin: calc(100% + 12px) center;
   }
-}
-@media (min-width: 64rem) and (max-width: 1279px) {
-  .site-shell:has(.home-layout[data-layout=split]) .app-stack {
-    width: 76px;
-    left: calc(100% + 88px);
+  .full-stack .sketch-art { width: 120px; margin-top: -40px; }
+  .technical .sketch-art {
+    --offset: translateX(-6px) scale(.96);
+    left: calc(100% + 12px);
     right: auto;
+    width: 106px;
+    margin-top: -10px;
+    transform-origin: -12px center;
   }
 }
-.technical::after {
-  content: '';
-  position: absolute;
-  pointer-events: none;
-  left: 100%;
-  top: 32%;
-  height: 46%;
-  width: 76px;
-  border-block: 1px solid var(--ink);
-  opacity: 0;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform .32s, opacity .2s;
+@media (min-width: 1024px) and (max-width: 1343px) and (hover: hover) {
+  [data-layout=split] :is(.name-portrait,.full-stack) .sketch-art {
+    right: auto;
+    left: calc(100% + 12px);
+    --offset: translateX(-6px) scale(.96);
+    transform-origin: -12px center;
+  }
+  [data-layout=split] .full-stack .sketch-art { left: 210px; margin-top: 0; width: 96px; }
 }
-.technical[aria-pressed=true]::after { transform: none; opacity: .35; }
-.draft { width: 104px; left: calc(100% + 76px); top: 50%; translate: 0 -50%; }
-@media (max-width: 40rem) {
-  .draft { width: 78px; left: calc(100% + 64px); }
-  .technical::after { width: 64px; }
+[aria-expanded=true] > :is(.sketch-art,.role-lettering) { display: block; opacity: 1; transform: none; }
+[aria-expanded=true] > .sketch-art { transition: opacity .32s var(--ease-out), transform .32s var(--ease-out); }
+.name-portrait[aria-expanded=true] > .sketch-art {
+  /* Sample the unit-mass spring with stiffness 260 and damping 30 every 25ms. */
+  transition: opacity .18s ease-in-out, transform .5s linear(0,.0634,.199,.3534,.4993,.6247,.7262,.8051,.8643,.9076,.9385,.96,.9747,.9845,.9908,.9949,.9974,.9988,.9997,1.0001,1);
 }
-@media (max-width: 22rem) {
-  .draft { width: 58px; left: calc(100% + 32px); top: 85%; }
-  .technical::after { display: none; }
+@starting-style {
+  [aria-expanded=true] > .sketch-art { opacity: 0; transform: var(--offset); }
 }
+
 @media (prefers-reduced-motion: no-preference) {
-  [aria-pressed=true] .tier { animation: stack-in .4s cubic-bezier(.2,.8,.3,1.2) both; }
+  .handwriting, .guidelines { stroke-dasharray: 1; }
+  .handwriting { animation: draw-word .8s var(--draw-ease) .25s both; }
+  .role-lettering circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: place-detail .3s var(--ease-out) both;
+  }
+  .guidelines { animation: draw-word .4s var(--ease-out) both; }
+  .letter-outline { stroke-dasharray: 60; animation: draw-outline .7s var(--draw-ease) .3s both; }
+  .letter-fill { animation: fill-word .35s var(--ease-out) .9s both; }
+
+  [aria-expanded=true] .tier { animation: stack-in .4s cubic-bezier(.2,.8,.3,1.2) both; }
   .app-stack > g:nth-child(2) .tier { animation-delay: .09s; }
   .app-stack > g:nth-child(3) .tier { animation-delay: .18s; }
-  [aria-pressed=true] .paper {
+  [aria-expanded=true] .paper {
     transform-origin: 22px 38px;
     animation: unfold-paper .38s cubic-bezier(.22,1,.36,1) both;
   }
-  [aria-pressed=true] .code-line path { animation: trace-ink .32s .26s linear both; }
-  [aria-pressed=true] .code-line path:nth-child(2) { animation-delay: .6s; }
-  [aria-pressed=true] .code-line path:nth-child(3) { animation-delay: .98s; }
-  [aria-pressed=true] .pencil { animation: write-code 1.05s .26s linear both; }
+  [aria-expanded=true] .code-line path { animation: trace-ink .32s .26s linear both; }
+  [aria-expanded=true] .code-line path:nth-child(2) { animation-delay: .6s; }
+  [aria-expanded=true] .code-line path:nth-child(3) { animation-delay: .98s; }
+  [aria-expanded=true] .pencil { animation: write-code 1.05s .26s linear both; }
 }
 .code-line path { stroke-dasharray: 1; }
 .pencil { transform: translate(79px,54px) rotate(34deg); }
+@keyframes draw-word { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes draw-outline { from { stroke-dashoffset: 60; } to { stroke-dashoffset: 0; } }
+@keyframes fill-word { from { opacity: 0; } }
+@keyframes place-detail { from { opacity: 0; transform: translateY(-1.6px) scale(.9); } }
 @keyframes trace-ink { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes stack-in { from { transform: translateY(-18px); opacity: 0; } }
 @keyframes unfold-paper { from { transform: scale(.6) rotate(-8deg); opacity: 0; } }
@@ -835,5 +791,5 @@ body:has(.pond) { overflow-x: clip; }
   100% { transform: translate(79px,54px) rotate(34deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .role-sketch :is(svg,span), .role-sketch span::after { transition: none; }
+  .role-sketch button, .identity .sketch-art, .identity .role-lettering { transition: none !important; }
 }

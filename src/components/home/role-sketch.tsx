@@ -1,6 +1,4 @@
-'use client'
-
-import { useState } from 'react'
+import { SketchButton } from '@/components/home/sketch'
 
 function AppStack() {
   return (
@@ -52,36 +50,51 @@ function Draft() {
   )
 }
 
+function RoleLettering({ word, first }: { word: string, first: boolean }) {
+  if (first && word === 'Full-Stack') {
+    return (
+      <svg className="role-lettering" viewBox="0 0 96 29" fill="none" aria-hidden="true">
+        <path
+          className="handwriting"
+          stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" pathLength="1"
+          d="M2 8Q8 6 14 7M6 8L3 22M2 14L11 13
+             M14 13Q9 28 19 14Q16 26 22 19
+             M22 19Q30 2 26 6Q18 28 28 18M28 18Q36 1 32 6Q24 28 34 18
+             M36 15L42 14M57 9C60 3 40 10 50 14S50 25 44 20
+             M64 7Q55 28 65 18M58 13L68 12
+             M75 14C71 9 62 24 69 21L75 14Q71 25 78 18
+             M84 14C84 8 72 26 84 20M90 6L86 22M94 13L87 17L94 22"
+        />
+        {[[2, 8, .35], [42, 14, .7], [64, 7, .85], [94, 22, 1]].map(([cx, cy, delay]) => (
+          <circle key={cx} cx={cx} cy={cy} r="1.6" fill="currentColor" style={{ animationDelay: delay + 's' }} />
+        ))}
+      </svg>
+    )
+  }
+
+  return (
+    <svg className="role-lettering" aria-hidden="true">
+      {!first && <path className="guidelines" d="M110 21.1H0M110 11.3H0M110 8H0" pathLength="1" stroke="currentColor" strokeWidth=".4" opacity=".45" />}
+      <text className="letter-outline" y="21.1" fill="none" stroke="currentColor" strokeWidth=".5">{word}</text>
+      <text className="letter-fill" y="21.1" fill="currentColor">{word}</text>
+    </svg>
+  )
+}
+
 export function RoleSketch({ role }: { role: string }) {
-  const [active, setActive] = useState<number | null>(null)
   const [first, ...rest] = role.split(' ')
 
   return (
     <div className="role-sketch">
       {[first, rest.join(' ')].filter(Boolean).map((word, index) => (
-        <button
-          key={index}
-          type="button"
+        <SketchButton
+          key={word}
+          label={word}
           className={index === 0 ? 'full-stack' : 'technical'}
-          aria-pressed={active === index}
-          onPointerEnter={event => {
-            if (event.pointerType !== 'touch') setActive(index)
-          }}
-          onPointerLeave={event => {
-            if (event.pointerType !== 'touch') setActive(null)
-          }}
-          onFocus={event => {
-            if (event.currentTarget.matches(':focus-visible')) setActive(index)
-          }}
-          onBlur={() => setActive(null)}
-          onKeyDown={event => {
-            if (event.key === 'Escape') setActive(null)
-          }}
-          onClick={() => setActive(active === index ? null : index)}
+          lettering={<RoleLettering word={word} first={index === 0} />}
         >
-          <span data-label={word}>{word}</span>
           {index === 0 ? <AppStack /> : <Draft />}
-        </button>
+        </SketchButton>
       ))}
     </div>
   )
