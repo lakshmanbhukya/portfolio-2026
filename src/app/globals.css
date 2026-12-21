@@ -270,10 +270,14 @@ pre code {
 .project-collection { display: grid; gap: 1.5rem; }
 .project-card {
   --preview-motion: 560ms cubic-bezier(.25, .75, .25, 1);
+  transition: opacity .55s var(--ease-out), translate .55s var(--ease-out);
   display: grid;
   align-content: start;
   gap: 0.75rem;
   min-width: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .project-card[data-pending]:not(:focus-within) { opacity: 0; translate: 0 12px; }
 }
 .project-shot {
   --project-ink: color-mix(in srgb, var(--project-tint), var(--fg) 48%);
@@ -329,7 +333,8 @@ pre code {
 
 [data-view="grid"] .deck-logo {
   position: absolute;
-  top: 12%;
+  top: 30%;
+  translate: 0 -50%;
   height: min(64px, 40%);
   border-radius: 26%;
   background-color: white;
@@ -341,78 +346,69 @@ pre code {
   box-shadow: none;
 }
 
-.deck-screen {
+.deck-cover, .deck-screen, .fan-print {
+  background: var(--page) var(--light-screen) top center / cover no-repeat;
+}
+.dark :is(.deck-cover, .deck-screen, .fan-print) { background-image: var(--dark-screen); }
+
+.deck-cover, .deck-screen {
   position: absolute;
   inset: 0;
-  background: var(--page) var(--light-screen) top center / cover no-repeat;
-  transform: translateY(52%) scale(.88);
+}
+.deck-cover {
+  transform: translateY(54%) scale(.88);
   border-radius: .7rem;
-  transition: transform var(--preview-motion);
+  box-shadow: 0 2px 8px #0001;
 }
-
-.dark .deck-screen { background-image: var(--dark-screen); }
-
-/* Fade subsequent screens out before the cover settles back into place. */
-.deck-screen + .deck-screen {
+.deck-screen {
   opacity: 0;
-  transform: translateY(5%);
-  transition: opacity var(--fade-duration, 180ms) ease-out, transform var(--preview-motion);
-}
-
-.deck-dots,
-.deck-dots span {
-  corner-shape: round;
-  border-radius: 999px;
+  clip-path: inset(6% round 12px);
+  transition: opacity .32s ease-out, clip-path .32s ease-out;
 }
 
 .deck-dots {
   position: absolute;
-  right: .35rem;
-  bottom: .35rem;
+  right: 8px;
+  bottom: 8px;
   display: grid;
-  gap: 8px;
-  padding: 8px 4px;
-  background: color-mix(in srgb, var(--page) 85%, transparent);
+  gap: 4px;
   opacity: 0;
-  transition: opacity 160ms ease-out;
+  transition: opacity .2s;
 }
-
 .deck-dots span {
   width: 4px;
   height: 4px;
+  border-radius: 4px;
   background: var(--fg);
-  opacity: .3;
+  opacity: .25;
 }
-
-.project-deck + .project-outbound {
-  padding: .3rem;
-  background: var(--page);
-  border-radius: 50%;
-}
+.deck-dots span:first-child { height: 12px; opacity: .7; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .project-card:is(:hover, :focus-within) .deck-screen {
-    transform: none;
+  .project-card:is(:hover, :has(:focus-visible)) .deck-screen {
     opacity: 1;
-    --fade-duration: 420ms;
-    transition-delay: var(--delay);
+    clip-path: inset(0);
+    transition: opacity .8s var(--delay) cubic-bezier(.65,0,.35,1),
+      clip-path .8s var(--delay) cubic-bezier(.65,0,.35,1);
   }
-
-  .project-card:is(:hover, :focus-within) .deck-dots { opacity: 1; }
-  .project-card:is(:hover, :focus-within) .deck-dots span {
-    animation: deck-step 1.5s ease var(--delay);
+  .project-card:is(:hover, :has(:focus-visible)) .deck-dots { opacity: 1; }
+  .project-card:is(:hover, :has(:focus-visible)) .deck-dots span {
+    animation: deck-step 1.75s cubic-bezier(.22,1,.36,1) var(--delay) forwards;
   }
-  .project-card:is(:hover, :focus-within) .deck-dots span:last-child {
-    animation: deck-last 180ms ease var(--delay) forwards;
+  .project-card:is(:hover, :has(:focus-visible)) .deck-dots span:first-child {
+    animation: deck-active .2s cubic-bezier(.22,1,.36,1) .45s reverse forwards;
+  }
+  .project-card:is(:hover, :has(:focus-visible)) .deck-dots span:last-child {
+    animation: deck-active .2s cubic-bezier(.22,1,.36,1) var(--delay) forwards;
   }
 }
-
 @keyframes deck-step {
-  16%, 84% { transform: scaleY(2.5); opacity: 1; }
+  11.43%, 88.57% { height: 12px; opacity: .7; }
+  to { height: 4px; opacity: .25; }
 }
-
-@keyframes deck-last {
-  to { transform: scaleY(2.5); opacity: 1; }
+@keyframes deck-active {
+  from { height: 4px; opacity: .25; }
+  to { height: 12px; opacity: .7; }
 }
 
 .project-outbound {
@@ -438,7 +434,7 @@ pre code {
 }
 
 /* Match the visible artwork to 28px despite different SVG padding. */
-[data-view="list"] .deck-logo { height: 45px; }
+[data-view="list"] .deck-logo { height: 36px; }
 [data-view="list"] [data-project="openbot-avatars-api"] .deck-logo { background-size: 77%; }
 [data-view="list"] .project-mark { width: 39px; }
 [data-view="list"] [data-project="rewear"] .project-mark { width: 47px; }

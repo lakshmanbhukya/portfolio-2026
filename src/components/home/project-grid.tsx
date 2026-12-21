@@ -14,11 +14,41 @@ import { savePreference, useHomeLayout, useLocalPreference } from '@/lib/local-p
 type ProjectView = 'grid' | 'list'
 const viewKey = 'portfolio-project-view'
 
+// The first slide is the logo and cropped cover. Hold it briefly before the tour.
+function slideDelay(index: number) {
+  return index === 0 ? 0 : 450 + (index - 1) * 1550
+}
+
+function screenStyle(screen: { light: string; dark?: string }, delay = 0) {
+  return {
+    '--light-screen': `url(${screen.light})`,
+    '--dark-screen': `url(${screen.dark ?? screen.light})`,
+    '--delay': `${delay}ms`,
+  } as CSSProperties
+}
+
+function ProjectFan({ project }: { project: Project }) {
+  const screens = project.previewScreens?.slice(0, 2) ?? [{ light: `/projects/${project.slug}.svg` }]
+  return (
+    <div className="project-fan" aria-hidden="true">
+      <div>
+        {screens.map(screen => (
+          <span className="fan-print" key={screen.light} style={screenStyle(screen)} />
+        ))}
+        <span>{project.highlights.map(item => <span key={item}>{item}</span>)}</span>
+        <span>
+          <span>{project.demo?.label ?? 'Repository'}</span>
+          <span>GitHub</span>
+        </span>
+      </div>
+    </div>
+  )
+}
+
 function previewStyle(project: Project) {
   const cover = project.previewScreens?.[0]
   return {
     '--preview': `url(${cover?.light ?? `/projects/${project.slug}.svg`})`,
-    '--dark-preview': cover?.dark ? `url(${cover.dark})` : undefined,
   } as CSSProperties
 }
 
@@ -43,6 +73,28 @@ export function ProjectGrid({ items = projects, archive = false }: { items?: Pro
   }, [])
 
   useLayoutEffect(() => {
+    const collection = list.current
+    if (!collection || !window.IntersectionObserver || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        entry.target.removeAttribute('data-pending')
+        observer.unobserve(entry.target)
+      }
+    })
+    for (const card of collection.children) {
+      if (card.getBoundingClientRect().top >= window.innerHeight) {
+        card.setAttribute('data-pending', '')
+        observer.observe(card)
+      }
+    }
+    return () => {
+      observer.disconnect()
+      for (const card of collection.children) card.removeAttribute('data-pending')
+    }
+  }, [items])
+
+  useLayoutEffect(() => {
     const from = previousHeight.current
     previousHeight.current = null
     const collection = list.current
@@ -53,13 +105,13 @@ export function ProjectGrid({ items = projects, archive = false }: { items?: Pro
     const resize = collection.animate([
       { height: from + 'px', overflow: 'clip' },
       { height: to + 'px', overflow: 'clip' },
-    ], { duration: 420, easing })
+    ], { duration: 550, easing: 'cubic-bezier(.32, .72, 0, 1)' })
 
     const cards = Array.from(collection.children, (card, index) =>
       card.animate([
         { opacity: 0, transform: 'translateY(10px) scale(.985)' },
         { opacity: 1, transform: 'none' },
-      ], { duration: 340, delay: index * 32, easing, fill: 'backwards' })
+      ], { duration: 550, delay: index * 60, easing, fill: 'backwards' })
     )
     animations.current = [resize, ...cards]
   }, [effectiveView])
@@ -103,17 +155,16 @@ export function ProjectGrid({ items = projects, archive = false }: { items?: Pro
             {project.previewScreens ? (
               <span aria-hidden="true" className="project-deck">
                 <span className="deck-logo" style={{ backgroundImage: `url(${project.image})` }} />
-                {effectiveView === 'grid' && project.previewScreens.map((screen, index) => (
-                  <span key={screen.light} className="deck-screen" style={{
-                    '--light-screen': `url(${screen.light})`,
-                    '--dark-screen': `url(${screen.dark ?? screen.light})`,
-                    '--delay': `${index * 1.5}s`,
-                  } as CSSProperties} />
+                {effectiveView === 'grid' && (
+                  <span className="deck-cover" style={screenStyle(project.previewScreens[0])} />
+                )}
+                {effectiveView === 'grid' && project.previewScreens.slice(1).map((screen, index) => (
+                  <span key={screen.light} className="deck-screen" style={screenStyle(screen, slideDelay(index + 1))} />
                 ))}
                 {effectiveView === 'grid' && (
                   <span className="deck-dots">
                     {project.previewScreens.map((screen, index) => (
-                      <span key={screen.light} style={{ '--delay': `${index * 1.5}s` } as CSSProperties} />
+                      <span key={screen.light} style={{ '--delay': `${slideDelay(index)}ms` } as CSSProperties} />
                     ))}
                   </span>
                 )}
@@ -133,6 +184,7 @@ export function ProjectGrid({ items = projects, archive = false }: { items?: Pro
             </h3>
             <p className="text-sm text-muted">{project.summary}</p>
           </div>
+          {effectiveView === 'list' && <ProjectFan project={project} />}
         </li>
       ))}
     </ul>
