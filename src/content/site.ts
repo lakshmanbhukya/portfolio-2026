@@ -5,6 +5,7 @@ const githubUsername = 'lakshmanbhukya'
 
 export const site = {
   name: 'Lakshman Bhukya',
+  email: 'lakshmannaikbhukya17@gmail.com',
   role: 'Full-Stack Developer',
   url: new URL(
     configuredSiteUrl ?? (productionHost ? `https://${productionHost}` : 'http://localhost:3000'),

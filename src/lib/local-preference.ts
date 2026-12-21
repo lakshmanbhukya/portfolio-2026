@@ -48,5 +48,5 @@ function saveHomeLayout(value: HomeLayout) {
 }
 
 export function useHomeLayout() {
-  return [useLocalPreference<HomeLayout>(layoutKey, 'split', 'stacked'), saveHomeLayout] as const
+  return [useLocalPreference<HomeLayout>(layoutKey, 'stacked', 'split'), saveHomeLayout] as const
 }
