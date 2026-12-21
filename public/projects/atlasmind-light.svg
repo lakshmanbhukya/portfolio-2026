@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">AtlasMind</title><desc id="desc">An emerald brain connected to digital circuit nodes.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="#F0FDF5" stroke="#D4EBDD" stroke-width="1.5"/>
+  <path d="M60 29C60 20 48 17 41 24C37 27 35 32 35 37C24 38 18 46 20 56C12 64 15 77 25 82C23 93 31 101 41 101C46 112 60 109 60 99Z" fill="#15803D"/>
+  <g stroke="#F0FDF5" stroke-width="4.5" stroke-linecap="round">
+    <path d="M35 37C35 44 39 49 45 51M20 56C26 56 32 60 33 66M25 82C32 84 38 81 41 76M41 101C40 92 45 88 50 86M60 44C51 44 48 39 48 34"/>
+  </g>
+  <g stroke="#15803D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M70 28H81L89 36M70 58H86L103 46M70 77H82L94 65H105M70 100H83L94 89V83"/>
+  </g>
+  <g fill="#F0FDF5" stroke="#15803D" stroke-width="4.5"><circle cx="89" cy="36" r="5"/><circle cx="103" cy="46" r="5"/><circle cx="105" cy="65" r="5"/><circle cx="94" cy="83" r="5"/></g>
+  <path d="M70 28V100" stroke="#15803D" stroke-width="5" stroke-linecap="round"/>
+</svg>
