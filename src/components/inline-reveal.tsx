@@ -4,16 +4,18 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
 type InlineRevealProps = {
   label: string
+  href?: string
+  icon?: ReactNode
   children: ReactNode
   variant?: 'diagram' | 'art' | 'monogram' | 'portrait'
   suffix?: string
   onReveal?: () => void
 }
 
-export function InlineReveal({ label, children, variant, suffix, onReveal }: InlineRevealProps) {
+export function InlineReveal({ label, href, icon, children, variant, suffix, onReveal }: InlineRevealProps) {
   const id = useId()
   const region = useRef<HTMLDivElement>(null)
-  const trigger = useRef<HTMLButtonElement>(null)
+  const trigger = useRef<HTMLButtonElement | HTMLAnchorElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const hovered = useRef(false)
   const keyboardFocus = useRef(false)
@@ -99,26 +101,43 @@ export function InlineReveal({ label, children, variant, suffix, onReveal }: Inl
         if (!hovered.current && !pinned) setOpen(false)
       }}
     >
-      <button
-        ref={trigger}
-        className={variant === 'monogram' ? 'monogram-trigger' : 'inline-trigger'}
-        type="button"
-        aria-label={variant === 'monogram' ? 'LB circuit monogram' : undefined}
-        data-word={label}
-        aria-expanded={open}
-        aria-controls={id}
-        onFocus={(event) => {
-          keyboardFocus.current = event.currentTarget.matches(':focus-visible')
-          if (keyboardFocus.current && !open) reveal()
-        }}
-        onClick={() => {
-          setPinned(!pinned)
-          if (pinned) setOpen(false)
-          else if (!open) reveal()
-        }}
-      >
-        {label}
-      </button>
+      {href ? (
+        <a
+          className="inline-trigger"
+          href={href}
+          ref={node => { trigger.current = node }}
+          target="_blank"
+          rel="noopener noreferrer"
+          onFocus={event => {
+            keyboardFocus.current = event.currentTarget.matches(':focus-visible')
+            if (keyboardFocus.current && !open) reveal()
+          }}
+        >
+          {label}
+          <span className="profile-icon" aria-hidden="true">{icon}</span>
+        </a>
+      ) : (
+        <button
+          ref={node => { trigger.current = node }}
+          className={variant === 'monogram' ? 'monogram-trigger' : 'inline-trigger'}
+          type="button"
+          aria-label={variant === 'monogram' ? 'LB circuit monogram' : undefined}
+          data-word={label}
+          aria-expanded={open}
+          aria-controls={id}
+          onFocus={event => {
+            keyboardFocus.current = event.currentTarget.matches(':focus-visible')
+            if (keyboardFocus.current && !open) reveal()
+          }}
+          onClick={() => {
+            setPinned(!pinned)
+            if (pinned) setOpen(false)
+            else if (!open) reveal()
+          }}
+        >
+          {label}
+        </button>
+      )}
       {suffix}
       <div className="inline-panel" id={id} ref={panel} hidden={!open && variant !== 'portrait'} aria-hidden={!open}>
         {(open || variant === 'portrait') && children}

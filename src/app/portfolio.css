@@ -87,7 +87,33 @@
   font-weight: 400;
   text-decoration: none;
 }
-.home-intro .inline-panel { font-size: 16px; line-height: 1.5; }
+.home-intro .inline-panel {
+  width: min(220px, calc(100vw - 24px));
+  font-size: 16px;
+  line-height: 1.5;
+}
+.profile-icon {
+  position: absolute;
+  top: -8px;
+  right: -10px;
+  color: var(--fg);
+  opacity: 0;
+  translate: -4px 4px;
+  scale: .7;
+  pointer-events: none;
+  transition: opacity .2s, translate .2s var(--ease-out), scale .2s var(--ease-out);
+}
+[data-open=true] .profile-icon { opacity: 1; translate: none; scale: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .home-intro .inline-panel:not([hidden]) > :first-child {
+    animation: profile-in .32s var(--ease-out) both;
+    transform-origin: top left;
+  }
+  .home-intro .inline-panel[data-above=true] > :first-child { transform-origin: bottom left; }
+  @keyframes profile-in {
+    from { opacity: 0; scale: .94; filter: blur(3px); }
+  }
+}
 .presentation-controls { border: 0; padding: 0; background: none; gap: 4px; }
 .portfolio-header > .presentation-controls {
   position: fixed;
@@ -483,32 +509,39 @@ body:has(.pond) { overflow-x: clip; }
   }
 }
 
-/* Draw across the label without affecting its hit area or line box. */
-:is(.home-intro > div > a, .home-contacts > div > a, .home-intro .inline-trigger, .project-title span) {
+/* Ink follows the link text without changing its line box. */
+.home-intro {
+  --ink: var(--blue-ink);
+}
+:is(.home-intro > div > a, .home-intro .inline-trigger) {
   position: relative;
   display: inline-block;
+  transition: color .2s var(--ease-standard);
 }
-:is(.home-intro > div > a, .home-contacts > div > a, .home-intro .inline-trigger, .project-title span)::before {
+:is(.home-intro > div > a, .home-intro .inline-trigger)::before {
   content: '';
   pointer-events: none;
   position: absolute;
-  inset: 50% -3px auto;
-  height: .92em;
+  inset: 50% -2px auto;
+  height: .85em;
   translate: 0 -50%;
-  background: var(--ink, var(--accent));
+  background: var(--ink);
   mask: url('/icons/pencil.svg') center / 100% 100% no-repeat;
-  opacity: .55;
+  opacity: .52;
   clip-path: inset(0 100% 0 0);
-  transition: clip-path .2s ease-out;
+  transition: clip-path .2s var(--ease-out);
+}
+.home-intro > div > a:is(:hover, :focus-visible),
+.home-intro [data-open=true] > .inline-trigger {
+  color: var(--ink);
 }
 .home-intro > div > a:is(:hover, :focus-visible)::before,
-.home-contacts > div > a:is(:hover, :focus-visible)::before,
-.home-intro .inline-trigger[aria-expanded=true]::before,
-.project-card:is(:hover, :focus-within) .project-title span::before {
-  clip-path: inset(0);
-  transition-duration: .36s;
-  transition-timing-function: cubic-bezier(.45,0,.15,1);
-}
+.home-intro [data-open=true] > .inline-trigger::before { clip-path: inset(0); }
+
+.home-projects .icon-control { transition: color .2s var(--ease-standard), scale .2s var(--ease-standard); }
+.home-projects .icon-control:active { scale: .96; }
+.project-title { transition: color .2s var(--ease-standard); }
+[data-view=grid] .project-card:is(:hover,:has(:focus-visible)) .project-title { color: var(--blue-ink); }
 .project-collection { align-content: start; }
 .project-collection[data-view=grid] { gap: 16px; }
 [data-view=grid] .project-card { gap: 8px; }

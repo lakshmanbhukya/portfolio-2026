@@ -4,7 +4,7 @@ import { useRef, useState } from 'react'
 import Image from 'next/image'
 import { InlineReveal } from '@/components/inline-reveal'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowUpRight01Icon } from '@hugeicons/core-free-icons'
+import { ArrowUpRight01Icon, GithubIcon } from '@hugeicons/core-free-icons'
 import { ACTIVITY_WEEKS, type GitHubActivity } from '@/lib/github-activity'
 
 type GitHubPreviewProps = {
@@ -33,13 +33,19 @@ export function GitHubPreview({ username, name, suffix }: GitHubPreviewProps) {
   }
 
   return (
-    <InlineReveal label="GitHub" suffix={suffix} onReveal={loadActivity}>
-      <div className="rounded-2xl border border-line bg-page p-3.5 shadow-lg shadow-zinc-900/10 dark:shadow-black/40">
+    <InlineReveal
+      label="GitHub"
+      href={`https://github.com/${username}`}
+      icon={<HugeiconsIcon icon={GithubIcon} size={17} />}
+      suffix={suffix}
+      onReveal={loadActivity}
+    >
+      <div className="rounded-2xl border border-line bg-page p-3 shadow-sm shadow-zinc-900/10 dark:shadow-black/40">
         <a
           href={`https://github.com/${username}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="group flex items-center gap-3 rounded-lg text-fg"
+          className="group flex items-center gap-2 rounded-lg text-fg"
         >
           <Image
             src={`https://github.com/${username}.png?size=96`}
@@ -48,7 +54,7 @@ export function GitHubPreview({ username, name, suffix }: GitHubPreviewProps) {
             height={36}
             unoptimized
             referrerPolicy="no-referrer"
-            className="size-9 shrink-0 rounded-full bg-surface"
+            className="size-7 shrink-0 rounded-full bg-surface"
           />
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-medium">{name}</span>
