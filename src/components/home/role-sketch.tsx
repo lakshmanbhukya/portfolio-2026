@@ -23,7 +23,7 @@ function GlassStack() {
         <path id="glass-surface" d="M15 19L65 2Q70 0 76 2L105 14Q114 18 104 22L56 39Q50 41 44 39L15 27Q5 23 15 19Z" />
         <path id="glass-rim" d="M10 23V30Q10 33 15 35L44 47Q50 49 56 47L104 30Q110 28 110 25V18Z" />
       </defs>
-      <path className="stack-trace" d="M67 111H90L105 96H134" stroke="currentColor" strokeWidth="1.6" fill="none" pathLength="1" />
+      <path className="stack-trace" d="M94 68H134" stroke="currentColor" strokeWidth="1.6" fill="none" pathLength="1" />
       {[
         ['DB', '#2967f5', '#1231af'],
         ['API', '#00b6be', '#00758e'],

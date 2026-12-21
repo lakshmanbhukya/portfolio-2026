@@ -719,7 +719,7 @@ body:has(.pond) { overflow-x: clip; }
     translate: 0 -50%;
     transform-origin: calc(100% + 12px) center;
   }
-  .full-stack .sketch-art { width: 120px; margin-top: -40px; }
+  .full-stack .sketch-art { width: 120px; margin-top: -12px; }
   .technical .sketch-art {
     --offset: translateX(-6px) scale(.96);
     left: calc(100% + 12px);
