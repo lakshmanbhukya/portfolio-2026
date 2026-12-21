@@ -1,52 +1,76 @@
+import Image from 'next/image'
 import { SketchButton } from '@/components/home/sketch'
 
-function AppStack() {
+function GlassStack() {
   return (
-    <svg className="app-stack" viewBox="0 0 108 110" aria-hidden="true">
+    <svg className="glass-stack" viewBox="0 0 120 122" aria-hidden="true">
+      <defs>
+        <linearGradient id="glass-face" x2=".35" y2="1">
+          <stop stopColor="white" stopOpacity=".88" />
+          <stop offset=".34" stopColor="white" stopOpacity=".15" />
+          <stop offset=".66" stopColor="white" stopOpacity="0" />
+          <stop offset="1" stopColor="white" stopOpacity=".54" />
+        </linearGradient>
+        <linearGradient id="glass-edge">
+          <stop stopColor="white" stopOpacity=".8" />
+          <stop offset=".08" stopColor="white" stopOpacity="0" />
+          <stop offset=".36" stopColor="white" stopOpacity=".12" />
+          <stop offset=".42" stopColor="white" stopOpacity=".97" />
+          <stop offset=".5" stopColor="white" stopOpacity="0" />
+          <stop offset=".94" stopColor="white" stopOpacity=".27" />
+          <stop offset="1" stopColor="white" stopOpacity=".85" />
+        </linearGradient>
+        <path id="glass-surface" d="M15 19L65 2Q70 0 76 2L105 14Q114 18 104 22L56 39Q50 41 44 39L15 27Q5 23 15 19Z" />
+        <path id="glass-rim" d="M10 23V30Q10 33 15 35L44 47Q50 49 56 47L104 30Q110 28 110 25V18Z" />
+      </defs>
+      <path className="stack-trace" d="M67 111H90L105 96H134" stroke="currentColor" strokeWidth="1.6" fill="none" pathLength="1" />
       {[
-        ['DB', '#365787', '#1c355f'],
-        ['API', '#277b73', '#17554f'],
-        ['UI', '#c96232', '#913e24'],
+        ['DB', '#2967f5', '#1231af'],
+        ['API', '#00b6be', '#00758e'],
+        ['UI', '#ff5c48', '#d33222'],
       ].map(([label, face, edge], index) => (
-        <g key={label} transform={`translate(49 ${81 - index * 27})`}>
+        <g key={label} transform={`translate(0 ${73 - index * 36})`}>
           <g className="tier">
-            <g transform="rotate(-17) skewX(26)">
-              <rect x="-33" y="-12" width="66" height="33" rx="7" fill={edge} />
-              <rect x="-33" y="-17" width="66" height="33" rx="7" fill={face} stroke="#ffffff60" />
-              <text textAnchor="middle" y="6" fill="white" fontSize="19" fontWeight="650">{label}</text>
+            <use href="#glass-rim" fill={edge} stroke={edge} />
+            <use href="#glass-rim" fill="url(#glass-edge)" />
+            <use href="#glass-surface" fill={face} fillOpacity=".94" stroke={edge} strokeWidth="2" />
+            <use href="#glass-surface" fill="url(#glass-face)" stroke="white" strokeWidth=".85" />
+            <path d="M16 22L58 8L30 29ZM86 10L99 15L70 30Z" fill="white" opacity=".26" />
+            <path d="M18 31L42 41M60 38L101 24" fill="none" stroke="white" opacity=".72" />
+            <g transform="translate(60 21) rotate(-18) skewX(-12)">
+              <text className="tier-label" textAnchor="middle" y="6" fill="white" stroke={edge} strokeWidth=".5" paintOrder="stroke" fontSize="18" fontWeight="750">{label}</text>
             </g>
           </g>
         </g>
       ))}
+      <path d="M6 20Q-2 9 14 6M112 47Q123 55 107 63M7 97Q-1 110 21 115" fill="none" stroke="#ffae27" strokeLinecap="round" />
+      <path fill="#ffb321" d="M24 2L26 7L30 8L26 9L24 14L23 9L18 8L23 7ZM113 35L115 40L119 41L115 42L113 47L112 42L107 41L112 40Z" />
     </svg>
   )
 }
 
-function Draft() {
+function SpaceCoder() {
   return (
-    <svg className="draft" viewBox="0 0 106 76" fill="none" aria-hidden="true">
-      <path d="M0 32H30M0 45H30" stroke="currentColor" opacity=".4" />
-      <g className="paper">
-        <rect x="22" y="6" width="70" height="64" rx="4" fill="#305aa0" stroke="#193f7c" />
-        <path d="M26 66H88V10H26Z" stroke="#accff8" strokeWidth=".7" />
-        {Array.from({ length: 7 }, (_, i) => (
-          <path key={i} transform={`translate(${i * 8} 0)`} d={`M32 10V66M${26 - i * 8} ${14 + i * 8}h62`} stroke="#a4ccff" opacity=".36" strokeWidth=".6" />
+    <>
+      <Image className="space-coder" src="/space-coder.webp" width={288} height={288} alt="" unoptimized loading="eager" />
+      <svg className="orbit" viewBox="0 0 120 120" shapeRendering="crispEdges" aria-hidden="true">
+        <g className="saturn">
+          <circle cx="99" cy="15" r="10" fill="#fc755c" stroke="#29245d" strokeWidth="2" />
+          <path fill="#ffca55" d="M91 11H96V8H103V12H97V15H91Z" />
+          <path fill="#8c3a91" d="M95 21H102V17H108V21H105V24H95Z" />
+          <ellipse cx="99" cy="15" rx="16" ry="3" transform="rotate(-24 99 15)" fill="none" stroke="#ffac26" strokeWidth="2.5" />
+        </g>
+        <g className="earth">
+          <circle cx="103" cy="100" r="10" fill="#4583f5" stroke="#242454" strokeWidth="2" />
+          <path fill="#a3d957" d="M96 94H103V97H100V101H94V97H96ZM107 94H110V98H112V103H109V106H106V101H103V98H107Z" />
+        </g>
+        {[[14, 19], [11, 94], [111, 44], [84, 111], [6, 42], [72, 6]].map(([x, y], index) => (
+          <g key={x} transform={`translate(${x} ${y}) scale(${index < 2 ? 1 : .6})`}>
+            <path className="space-star" style={{ animationDelay: index * .24 + .3 + 's' }} fill="#ffc22d" stroke="#aa550e" d="M-1 -6H1V-2H3V-1H5V1H2V3H1V6H-1V2H-3V1H-5V-1H-2V-3H-1Z" />
+          </g>
         ))}
-        <g className="code-line" stroke="#fffbe7" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-          <path pathLength="1" d="M45 28L34 38L45 48" />
-          <path pathLength="1" d="M62 22L52 54" />
-          <path pathLength="1" d="M69 28L80 38L69 48" />
-        </g>
-        <g className="pencil">
-          <path d="M0 0L-3-9H3Z" fill="#ffe3b0" />
-          <path d="M0 0L-1-3H1Z" fill="#172844" />
-          <path d="M-3-9V-33H3V-9Z" fill="#ffc150" />
-          <path d="M1-9V-33H3V-9Z" fill="#dd842a" />
-          <rect x="-3" y="-39" width="6" height="6" rx="1" fill="#ff8483" />
-          <path d="M-3-33H3" stroke="#d9e4eb" strokeWidth="3" />
-        </g>
-      </g>
-    </svg>
+      </svg>
+    </>
   )
 }
 
@@ -93,7 +117,7 @@ export function RoleSketch({ role }: { role: string }) {
           className={index === 0 ? 'full-stack' : 'technical'}
           lettering={<RoleLettering word={word} first={index === 0} />}
         >
-          {index === 0 ? <AppStack /> : <Draft />}
+          {index === 0 ? <GlassStack /> : <SpaceCoder />}
         </SketchButton>
       ))}
     </div>
