@@ -1,4 +1,4 @@
-# Lakshman Singh Naik Bhukya
+# Lakshman Bhukya
 
 A Next.js portfolio for my full-stack projects, technical background, and engineering notes.
 

@@ -1,12 +1,7 @@
 import type { ReactNode } from 'react'
-import { Geist_Mono } from 'next/font/google'
+import geistMono from '@/assets/fonts/geist-mono.module.css'
 import { CopyLinkButton } from '@/components/copy-link-button'
 import { ScrollProgress } from '@/components/scroll-progress'
-
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-})
 
 export default function PostLayout({ children }: { children: ReactNode }) {
   return (

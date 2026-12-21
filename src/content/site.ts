@@ -4,13 +4,13 @@ const twitterHandle = '@l4kshman'
 const githubUsername = 'lakshmanbhukya'
 
 export const site = {
-  name: 'Lakshman Singh Naik Bhukya',
+  name: 'Lakshman Bhukya',
   role: 'Full-Stack Developer',
   url: new URL(
     configuredSiteUrl ?? (productionHost ? `https://${productionHost}` : 'http://localhost:3000'),
   ).origin,
   description:
-    'Lakshman Singh Naik Bhukya is a computer science undergraduate building full-stack applications, APIs, and AI-powered tools.',
+    'Lakshman Bhukya is a computer science undergraduate building full-stack applications, APIs, and AI-powered tools.',
   intro: {
     lead: 'I’m a computer science undergraduate building full-stack applications, from',
     middle: 'and',

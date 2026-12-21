@@ -5,7 +5,7 @@ import { ProjectGrid } from '@/components/home/project-grid'
 
 export const metadata: Metadata = buildMetadata({
   title: 'Projects',
-  description: 'Selected full-stack projects, APIs, developer tools, and hackathon builds by Lakshman Singh Naik Bhukya.',
+  description: 'Selected full-stack projects, APIs, developer tools, and hackathon builds by Lakshman Bhukya.',
   path: '/projects',
 })
 
