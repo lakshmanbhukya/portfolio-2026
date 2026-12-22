@@ -1,0 +1,87 @@
+.standalone,
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+}
+
+.dialog {
+  margin: 0;
+  padding: 0;
+  border: none;
+  max-width: none;
+  max-height: none;
+  background: transparent;
+}
+
+:global(body):has(.dialog[open]) {
+  overflow: hidden;
+}
+
+.frame {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.water {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+
+.water:focus-visible {
+  outline: 3px solid #fffbe5;
+  outline-offset: -6px;
+}
+
+.frame canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.hint {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 3rem 0.5rem max(1rem, 3dvh, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, rgb(3 28 28 / 80%));
+  color: #fffbe5;
+  text-align: center;
+  text-shadow: 0 2px #082e2c;
+  font: 600 clamp(1rem, 4.6vw, 1.5rem)/1.2 'Pixelify Sans', monospace;
+  pointer-events: none;
+}
+
+.hint span:last-child,
+.water:focus-visible + .hint span:first-child {
+  display: none;
+}
+
+.water:focus-visible + .hint span:last-child {
+  display: inline;
+}
+
+.close {
+  position: absolute;
+  top: max(0.75rem, env(safe-area-inset-top));
+  right: max(0.75rem, env(safe-area-inset-right));
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: rgb(4 34 31 / 65%);
+  color: white;
+  font: 400 1.875rem/1 sans-serif;
+  cursor: pointer;
+}
+
+.close:is(:hover, :focus-visible) {
+  background: #082e2c;
+}
+

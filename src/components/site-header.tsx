@@ -7,7 +7,7 @@ import { PresentationControls } from '@/components/presentation-controls'
 
 export function SiteHeader({ name, role, reader }: { name: string; role: string; reader: ReactNode }) {
   const pathname = usePathname()
-  if (pathname === '/text') return null
+  if (pathname === '/text' || pathname === '/pond') return null
 
   if (pathname === '/' || pathname === '/projects') {
     return (
