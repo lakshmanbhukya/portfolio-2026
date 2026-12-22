@@ -1,11 +1,24 @@
 type Brush = CanvasRenderingContext2D
 
 const water = [
-  '#103a40', '#14464a', '#18534f', '#206056', '#276e60',
-  '#327c68', '#408b71', '#539a78', '#68a981', '#82b98d',
+  '#103d44', '#185158', '#206467', '#2b7773', '#368b83',
+  '#459b91', '#59afa1', '#73c5b2', '#8bd4bf', '#9bdcc4',
 ]
 
-function paintWater(ctx: Brush) {
+const bedColors = Array.from({ length: 73 }, (_, i) => {
+  const shade = i / 8
+  const low = Math.floor(shade)
+  const a = parseInt(water[low].slice(1), 16)
+  const b = parseInt(water[Math.min(9, low + 1)].slice(1), 16)
+  const mix = (shift: number) => {
+    const start = a >> shift & 255
+    const end = b >> shift & 255
+    return Math.round(start + (end - start) * (shade - low))
+  }
+  return `rgb(${mix(16)},${mix(8)},${mix(0)})`
+})
+
+export function paintWater(ctx: Brush) {
   const { width, height } = ctx.canvas
   // Offset the contours at several scales and dither only across shade boundaries.
   for (let y = 0; y < height; y++) {
@@ -16,12 +29,53 @@ function paintWater(ctx: Brush) {
       const pools = Math.sin(x * 0.067 + bend * 0.55 + Math.sin(y * 0.08)) *
         Math.cos(y * 0.11 + bend * 0.5 + Math.cos(x * 0.12))
       const flecks = Math.sin(x * 0.43 + Math.sin(y)) * Math.cos(y * 0.56 + bend)
-      const light = 5 + 4 * u - 5 * v + pools + flecks * 0.32 + bend * 0.13
-      const shade = Math.floor(light + ((x + y) % 2) * 0.28)
-      ctx.fillStyle = water[Math.max(0, Math.min(9, shade))]
+      const bank = Math.min(x, y, width - x, height - y)
+      const shelf = Math.sin(u * 9 + v * 5 + pools * 0.5) + Math.cos(v * 11 - u * 4)
+      const pocket = Math.max(0, 1 - bank / 28) * (1.6 + pools)
+      const light = 4.8 + 3.6 * u - 4 * v + shelf * 0.68 - pocket +
+        pools * 0.65 + flecks * 0.1 + bend * 0.12
+      const shade = Math.round((light + ((x * 13 + y * 37) % 17) * 0.009) * 8)
+      ctx.fillStyle = bedColors[Math.max(0, Math.min(72, shade))]
       ctx.fillRect(x, y, 1, 1)
     }
   }
+  for (const [u, v] of [[0.1, 0.3], [0.56, 0.1], [0.92, 0.4], [0.42, 0.92], [0.8, 0.83]]) {
+    for (let i = 0; i < 9; i++) {
+      const x = Math.round(width * u + Math.cos(i * 4 + v) * i * 1.9)
+      const y = Math.round(height * v + Math.sin(i * 4 + v) * i * 1.4)
+      const r = 4 - i % 4
+      ctx.fillStyle = '#07353752'
+      ctx.fillRect(x - r, y, r * 2, r)
+      ctx.fillStyle = '#83a69366'
+      ctx.fillRect(x - r + 1, y - 1, r * 2, r)
+      ctx.fillStyle = '#cee5b957'
+      ctx.fillRect(x, y - 2, r, 1)
+    }
+  }
+}
+
+// Intersect two drifting wave fields along the sunlit shelf.
+export function paintLight(ctx: Brush, time: number) {
+  const { width, height } = ctx.canvas
+  ctx.clearRect(0, 0, width, height)
+  ctx.fillStyle = '#deffbd'
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const strength = Math.max(0, Math.min(1, 0.65 + x / width * 0.6 - y / height))
+      if (strength < 0.08) continue
+      const a = x * 0.22 + Math.sin(y * 0.15 + time * 0.45)
+      const b = y * 0.22 + Math.sin(x * 0.13 - time * 0.31)
+      const c = (x + y) * 0.16 + Math.sin((x - y) * 0.1 + time * 0.25)
+      const line = Math.abs(Math.sin(a + time * 0.18) + Math.cos(b - time * 0.23) +
+        0.58 * Math.sin(c))
+      const secondary = Math.abs(Math.sin(a * 1.5 - b * 0.5) + Math.cos(c * 1.5))
+      const alpha = Math.max(0, 0.18 - line * 0.65) + Math.max(0, 0.035 - secondary * 0.18)
+      if (alpha < 0.025) continue
+      ctx.globalAlpha = strength * alpha
+      ctx.fillRect(x, y, 1, 1)
+    }
+  }
+  ctx.globalAlpha = 1
 }
 
 const bloom = [
@@ -43,10 +97,9 @@ const petals: Record<string, string> = {
   p: '#cb5077', h: '#ff99ad', w: '#ffe1d9', y: '#ffbd42', f: '#fff6ac', o: '#d87136',
 }
 
-export function paintPond(ctx: Brush) {
+export function paintCover(ctx: Brush) {
   const { width: w, height: h } = ctx.canvas
   const tall = h > w
-  paintWater(ctx)
 
   function mark(x: number, y: number, color: string, length = 1) {
     ctx.fillStyle = color
@@ -85,8 +138,8 @@ export function paintPond(ctx: Brush) {
             continue
           }
           const light = (x - y) / r
-          const vein = Math.abs(Math.sin(4 * (angle - notch))) * radius < 1.5
-          let color = light < -0.65 ? '#55943e' : light < 0.45 ? '#85b941' : '#aed956'
+          const vein = Math.abs(Math.sin((3 + r % 3) * (angle - notch))) * radius < 1.1
+          let color = light < -0.65 ? '#397a46' : light < 0.45 ? '#6ca54a' : '#a7ce55'
           if (vein && radius < r - 2) color = light < 0 ? '#488637' : '#74aa3f'
           if (radius > r - 1.4) color = light > 0.15 ? '#d5ed78' : '#397539'
           mark(cx + x, cy + y, color)
@@ -113,15 +166,6 @@ export function paintPond(ctx: Brush) {
         mark(x + dx, y - i, t > 0.7 ? '#b4cf61' : '#679547')
       }
     }
-  }
-
-  // Small reflected streaks between the deeper pools.
-  for (const [u, v] of [[0.22, 0.32], [0.67, 0.21], [0.8, 0.62], [0.37, 0.79], [0.51, 0.43]]) {
-    const x = Math.round(w * u)
-    const y = Math.round(h * v)
-    mark(x, y, '#bef3bb88', 5)
-    mark(x - 3, y + 2, '#bef3bb55', 3)
-    mark(x + 7, y, '#bef3bb88')
   }
 
   for (const [x, y, r] of [[0, 9, 17], [21, 0, 10], [w, 30, 9],
@@ -167,10 +211,15 @@ export function paintPond(ctx: Brush) {
     flower(w - 32, h - 33)
   }
 
-  for (const [x, y] of [[w - 17, 65], [11, 57], [59, h - 8]]) {
-    oval(x, y, 2, 1, '#78ad50')
-    mark(x, y - 1, '#b6d965', 2)
-    mark(x - 4, y + 2, '#81ba61', 2)
-    mark(x + 3, y + 4, '#a9c65e')
+  for (const [x, y] of [[w - 17, 65], [11, 57], [59, h - 8],
+    [tall ? 35 : 51, 36], [w - 31, h - 56], [17, Math.round(h * (tall ? 0.61 : 0.54))]]) {
+    for (let i = 0; i < 15; i++) {
+      const angle = i * 2.4
+      const radius = Math.sqrt(i) * 2.1
+      const cx = Math.round(x + Math.cos(angle) * radius)
+      const cy = Math.round(y + Math.sin(angle) * radius * 0.7)
+      oval(cx, cy, 1 + i % 2, 1, ['#46854b', '#78ad50', '#9dc760'][i % 3])
+      mark(cx, cy - 1, '#b6d965')
+    }
   }
 }
