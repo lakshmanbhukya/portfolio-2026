@@ -31,7 +31,7 @@ export function createKoi(width: number, height: number) {
       ]
 
   return starts.map(([startX, startY, angle], i) => {
-    const variety = varieties[i]
+    const variety = varieties[tall && i >= 7 ? i + 3 : i]
     const pattern = {
       ...variety,
       patches: variety.patches.map(center => center + Math.random() * 3 - 1.5),
@@ -228,7 +228,7 @@ export function swim(school: Koi[], spots: Spot[], width: number, height: number
     fish.notice = Math.max(0, fish.notice - seconds)
     fish.bite = Math.max(0, fish.bite - seconds)
     if (reduced) {
-      fish.escape = fish.pass = 0
+      fish.escape = fish.pass = fish.bite = 0
       fish.depth = fish.claim ? 0 : fish.cruisingDepth
       if (!fish.claim) {
         fish.interest = null
@@ -358,11 +358,12 @@ const palettes = Array.from({ length: 21 }, (_, i) => {
   }
 })
 
-export function drawKoi(ctx: CanvasRenderingContext2D, fish: Koi, hits: Uint8Array, id: number, detail = 1) {
+export function drawKoi(ctx: CanvasRenderingContext2D, fish: Koi, hits: Uint8Array, id: number, detail = 1, time = 0) {
   const { spine, beat, pattern } = fish
-  const colors = palettes[Math.round(fish.depth * 50)]
   const width = ctx.canvas.width / detail
   const height = ctx.canvas.height / detail
+  const illumination = clamp(0.65 + spine[0].x / width * 0.6 - spine[0].y / height, 0, 1)
+  const colors = palettes[clamp(Math.round(fish.depth * 50 + (1 - illumination) * 2), 0, 20)]
   // Sweep narrow cross-sections along the spine, from nose to forked tail.
   for (let s = 0; s < 44; s += 0.5) {
     const i = Math.floor(s / 4)
@@ -408,8 +409,12 @@ export function drawKoi(ctx: CanvasRenderingContext2D, fish: Koi, hits: Uint8Arr
       ctx.fillStyle = color
       ctx.fillRect(px, py, 1, 1)
       if (side === -1 && ((s >= 6 && s <= 9) || (s >= 13 && s <= 15))) {
-        ctx.fillStyle = colors.glint
-        ctx.fillRect(px, py, 1, 1)
+        const sunline = Math.abs(Math.sin(px * 0.22 + Math.sin(py * 0.15 + time * 0.45) + time * 0.18) +
+          Math.cos(py * 0.22 + Math.sin(px * 0.13 - time * 0.31) - time * 0.23))
+        if (illumination > 0.4 && sunline < 0.7) {
+          ctx.fillStyle = colors.glint
+          ctx.fillRect(px, py, 0.5, 0.5)
+        }
       }
     }
   }

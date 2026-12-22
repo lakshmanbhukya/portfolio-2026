@@ -211,15 +211,29 @@ export function paintCover(ctx: Brush) {
     flower(w - 32, h - 33)
   }
 
-  for (const [x, y] of [[w - 17, 65], [11, 57], [59, h - 8],
-    [tall ? 35 : 51, 36], [w - 31, h - 56], [17, Math.round(h * (tall ? 0.61 : 0.54))]]) {
-    for (let i = 0; i < 15; i++) {
-      const angle = i * 2.4
-      const radius = Math.sqrt(i) * 2.1
-      const cx = Math.round(x + Math.cos(angle) * radius)
-      const cy = Math.round(y + Math.sin(angle) * radius * 0.7)
-      oval(cx, cy, 1 + i % 2, 1, ['#46854b', '#78ad50', '#9dc760'][i % 3])
-      mark(cx, cy - 1, '#b6d965')
-    }
+}
+
+export function paintDuckweed(ctx: Brush) {
+  for (let i = 0; i < 15; i++) {
+    const angle = i * 2.4
+    const radius = Math.sqrt(i) * 2.1
+    const x = Math.round(10 + Math.cos(angle) * radius)
+    const y = Math.round(8 + Math.sin(angle) * radius * 0.7)
+    ctx.fillStyle = ['#46854b', '#78ad50', '#9dc760'][i % 3]
+    ctx.fillRect(x - i % 2, y, 2 + i % 2, 1)
+    ctx.fillStyle = '#b6d965'
+    ctx.fillRect(x, y - 1, 1, 1)
   }
+}
+
+export function floatDuckweed(ctx: Brush, sprite: HTMLCanvasElement, time: number) {
+  const { width: w, height: h } = ctx.canvas
+  const tall = h > w
+  const centers = [[w - 17, 65], [11, 57], [59, h - 8],
+    [tall ? 35 : 51, 36], [w - 31, h - 56], [17, Math.round(h * (tall ? 0.61 : 0.54))]]
+  centers.forEach(([x, y], i) => {
+    const dx = Math.round(Math.sin(time * 0.48 + i * 2) * 1.5)
+    const dy = Math.round(Math.cos(time * 0.36 + i) * 1.5)
+    ctx.drawImage(sprite, x - 10 + dx, y - 8 + dy)
+  })
 }

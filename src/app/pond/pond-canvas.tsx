@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { createKoi, drawKoi, drawKoiShadow, feed, openWater, scatter, swim, type Ripple, type Spot } from './koi'
-import { paintWater, paintCover, paintLight } from './paint-pond'
+import { paintWater, paintCover, paintLight, paintDuckweed, floatDuckweed } from './paint-pond'
 import { createMinnows, drawMinnows, scatterMinnows, swimMinnows } from './minnows'
 import styles from './pond.module.css'
 
@@ -37,8 +37,13 @@ export function PondCanvas() {
     const cover = document.createElement('canvas')
     const surface = cover.getContext('2d')
     const light = document.createElement('canvas').getContext('2d')
+    const floatLayer = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+    const duckweed = document.createElement('canvas').getContext('2d')
     const swimmers = document.createElement('canvas').getContext('2d')
-    if (!context || !background || !surface || !light || !swimmers) return
+    if (!context || !background || !surface || !light || !swimmers || !floatLayer || !duckweed) return
+    duckweed.canvas.width = 20
+    duckweed.canvas.height = 16
+    paintDuckweed(duckweed)
 
     let mask: Uint8ClampedArray
     let hits: Uint8Array
@@ -51,6 +56,20 @@ export function PondCanvas() {
     let previous = 0
     let elapsed = 0
     let lastLight = -1
+
+    const floatingCover = () => {
+      floatLayer.clearRect(0, 0, scenery.width, scenery.height)
+      floatDuckweed(floatLayer, duckweed.canvas, elapsed)
+    }
+
+    const coverMask = () => {
+      const floating = floatLayer.getImageData(0, 0, scenery.width, scenery.height).data
+      const combined = mask.slice()
+      for (let i = 3; i < combined.length; i += 4) {
+        combined[i] = combined[i] >= 200 || floating[i] >= 200 ? 255 : 0
+      }
+      return combined
+    }
 
     const animate = (time: number) => {
       const seconds = previous ? Math.min((time - previous) / 1000, 0.05) : 0
@@ -71,7 +90,7 @@ export function PondCanvas() {
       // Keep simulation order stable for claims and hit IDs while nearer fish swim above.
       const layers = school.map((fish, i) => ({ fish, id: i + 1 }))
       layers.sort((a, b) => b.fish.depth - a.fish.depth)
-      for (const { fish, id } of layers) drawKoi(swimmers, fish, hits, id, detail)
+      for (const { fish, id } of layers) drawKoi(swimmers, fish, hits, id, detail, elapsed)
       context.drawImage(swimmers.canvas, 0, 0, scenery.width, scenery.height)
       for (const ripple of ripples) {
         ripple.age += seconds
@@ -91,6 +110,8 @@ export function PondCanvas() {
         }
       }
       context.drawImage(cover, 0, 0)
+      floatingCover()
+      context.drawImage(floatLayer.canvas, 0, 0)
       if (!motion.matches || spots.length) {
         frame = requestAnimationFrame(animate)
       }
@@ -109,13 +130,14 @@ export function PondCanvas() {
       const x = scenery.width * (event.detail ? (event.clientX - rect.left) / rect.width : 0.5)
       const y = scenery.height * (event.detail ? (event.clientY - rect.top) / rect.height : 0.5)
       const pixel = Math.floor(y) * scenery.width + Math.floor(x)
-      const hit = event.detail && !mask[pixel * 4 + 3] ? school[hits[pixel] - 1] : null
+      const currentMask = coverMask()
+      const hit = event.detail && !currentMask[pixel * 4 + 3] ? school[hits[pixel] - 1] : null
       if (!motion.matches) scatterMinnows(shoals, { x, y })
       if (hit) {
         if (!motion.matches) scatter(school, hit, { x, y })
         return
       }
-      spots.push(feed(x, y, scenery.width, scenery.height, mask))
+      spots.push(feed(x, y, scenery.width, scenery.height, currentMask))
       if (motion.matches) syncVisibility()
       else ripples.push({ x, y, age: 0 })
     }
@@ -138,9 +160,9 @@ export function PondCanvas() {
         point.y *= scaleY
       }
       ripples.forEach(resizePoint)
-      scenery.width = cover.width = light.canvas.width = width
+      scenery.width = cover.width = light.canvas.width = floatLayer.canvas.width = width
       swimmers.canvas.width = width * detail
-      scenery.height = cover.height = light.canvas.height = height
+      scenery.height = cover.height = light.canvas.height = floatLayer.canvas.height = height
       swimmers.canvas.height = height * detail
       swimmers.scale(detail, detail)
       // Only the composite has half-cell detail. Masks and motion stay in pond units.
@@ -152,9 +174,11 @@ export function PondCanvas() {
       paintWater(background)
       paintCover(surface)
       mask = surface.getImageData(0, 0, width, height).data
+      floatingCover()
+      const currentMask = coverMask()
       hits = new Uint8Array(width * height)
       for (const spot of spots) {
-        const center = openWater(spot.x * scaleX, spot.y * scaleY, width, height, mask)
+        const center = openWater(spot.x * scaleX, spot.y * scaleY, width, height, currentMask)
         spot.x = center.x
         spot.y = center.y
         if (!keepSchool) {
