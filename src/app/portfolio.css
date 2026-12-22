@@ -153,21 +153,17 @@
   animation-duration: .55s;
   animation-timing-function: cubic-bezier(.32,.72,0,1);
 }
-[data-transition=theme]::view-transition-old(root) { animation: none; }
+[data-transition=theme]::view-transition-old(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
 [data-transition=theme]::view-transition-new(root) {
   mix-blend-mode: normal;
-  transform-origin: top;
-  animation: unfold-theme .55s var(--ease-out);
+  animation: reveal-theme .95s cubic-bezier(.42,0,.58,1) both;
 }
-[data-transition=theme][data-theme=blueprint]::view-transition-new(root) {
-  animation-name: develop-blueprint;
-}
-@keyframes unfold-theme {
-  from { transform: scaleY(.35); opacity: 0; }
-  25% { opacity: 1; }
-}
-@keyframes develop-blueprint {
-  from { filter: blur(8px); opacity: .4; }
+@keyframes reveal-theme {
+  from { clip-path: circle(0 at var(--theme-origin-x, 100%) var(--theme-origin-y, 0%)); }
+  to { clip-path: circle(var(--theme-radius, 150vmax) at var(--theme-origin-x, 100%) var(--theme-origin-y, 0%)); }
 }
 
 .sprite {

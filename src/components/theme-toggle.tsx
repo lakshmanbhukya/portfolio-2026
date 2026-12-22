@@ -33,7 +33,9 @@ export function ThemeToggle() {
   const label = `${labels[theme]} theme. Switch to ${labels[next]}`
 
   function chooseTheme() {
-    transition('theme', () => applyTheme(next, THEME_COLORS, true))
+    const rect = button.current?.getBoundingClientRect()
+    const origin = rect && { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+    transition('theme', () => applyTheme(next, THEME_COLORS, true), origin)
     try {
       localStorage.setItem(THEME_STORAGE_KEY, next)
     } catch {
