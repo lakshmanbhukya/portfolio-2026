@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createKoi, drawKoi, drawKoiShadow, feed, openWater, scatter, swim, type Ripple, type Spot } from './koi'
 import { paintWater, paintCover, paintLight, paintDuckweed, floatDuckweed } from './paint-pond'
 import { createMinnows, drawMinnows, scatterMinnows, swimMinnows } from './minnows'
@@ -34,6 +34,8 @@ function drawRipple(ctx: CanvasRenderingContext2D, { x, y, age, small, wakeAngle
 export function PondCanvas() {
   const ref = useRef<HTMLCanvasElement>(null)
   const button = useRef<HTMLButtonElement>(null)
+  const [count, setCount] = useState(0)
+  const [eaten, setEaten] = useState(0)
 
   useEffect(() => {
     const canvas = ref.current!
@@ -103,7 +105,8 @@ export function PondCanvas() {
           lastRing = elapsed
         }
       }
-      swim(school, spots, scenery.width, scenery.height, seconds, motion.matches, ripples, cursor)
+      const bites = swim(school, spots, scenery.width, scenery.height, seconds, motion.matches, ripples, cursor)
+      if (bites) setEaten(total => total + bites)
       if (!motion.matches) swimMinnows(shoals, school, scenery.width, scenery.height, elapsed, seconds)
       for (const fish of school) drawKoiShadow(context, fish)
       drawMinnows(context, shoals, elapsed, detail)
@@ -240,6 +243,7 @@ export function PondCanvas() {
         shoals = createMinnows(width, height)
       }
       school = next
+      setCount(school.length)
       if (!keepSchool || motion.matches) syncVisibility()
     })
     observer.observe(canvas)
@@ -260,8 +264,24 @@ export function PondCanvas() {
   }, [])
 
   return (
-    <button ref={button} type="button" className={styles.water} aria-label="Feed the koi">
-      <canvas ref={ref} aria-hidden="true" />
-    </button>
+    <>
+      <button ref={button} type="button" className={styles.water} aria-label="Feed the koi">
+        <canvas ref={ref} aria-hidden="true" />
+      </button>
+      <div className={styles.hint}>
+        <strong>
+          <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true">
+            <path fill="currentColor" d="M1 3 6 6Q14 -2 21 8Q14 18 6 10L1 13 2 8Z" />
+            <circle cx="16" cy="7" r="1.2" fill="#103d44" />
+          </svg>
+          {count} koi
+        </strong>
+        <span className={styles.actions}>
+          <span>Tap water to feed · Tap a koi to scatter</span>
+          <span>Enter or Space to feed</span>
+        </span>
+        <span className={styles.food}>{eaten} {eaten === 1 ? 'pellet' : 'pellets'} eaten</span>
+      </div>
+    </>
   )
 }

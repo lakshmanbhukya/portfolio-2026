@@ -213,6 +213,7 @@ function reserve(school: Koi[], spot: Spot, reduced: boolean) {
 
 export function swim(school: Koi[], spots: Spot[], width: number, height: number,
   seconds: number, reduced: boolean, ripples: Ripple[], pointer?: Point) {
+  let bites = 0
   for (const spot of spots) {
     spot.age += seconds
     if (!spot.pellets.length) spot.emptyAge += seconds
@@ -235,11 +236,14 @@ export function swim(school: Koi[], spots: Spot[], width: number, height: number
         continue
       }
     }
+    const claim = fish.claim
     move(fish, school, width, height, seconds, reduced, ripples, pointer)
+    if (claim && !fish.claim) bites++
   }
   for (let i = spots.length - 1; i >= 0; i--) {
     if (!spots[i].pellets.length && (reduced || spots[i].emptyAge >= 2.5)) spots.splice(i, 1)
   }
+  return bites
 }
 
 function move(fish: Koi, school: Koi[], width: number, height: number,
