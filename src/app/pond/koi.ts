@@ -85,7 +85,7 @@ function chooseTarget(fish: Koi, school: Koi[], width: number, height: number) {
 
 export type Spot = Point & { age: number, emptyAge: number, pellets: Pellet[] }
 type Pellet = Point & { dx: number, dy: number, owner?: Koi }
-export type Ripple = Point & { age: number, small?: boolean, wakeAngle?: number }
+export type Ripple = Point & { age: number, small?: boolean, wakeAngle?: number, trail?: boolean }
 
 const tau = Math.PI * 2
 const clamp = (v: number, low: number, high: number) => Math.max(low, Math.min(high, v))
@@ -212,7 +212,7 @@ function reserve(school: Koi[], spot: Spot, reduced: boolean) {
 }
 
 export function swim(school: Koi[], spots: Spot[], width: number, height: number,
-  seconds: number, reduced: boolean, ripples: Ripple[]) {
+  seconds: number, reduced: boolean, ripples: Ripple[], pointer?: Point) {
   for (const spot of spots) {
     spot.age += seconds
     if (!spot.pellets.length) spot.emptyAge += seconds
@@ -235,7 +235,7 @@ export function swim(school: Koi[], spots: Spot[], width: number, height: number
         continue
       }
     }
-    move(fish, school, width, height, seconds, reduced, ripples)
+    move(fish, school, width, height, seconds, reduced, ripples, pointer)
   }
   for (let i = spots.length - 1; i >= 0; i--) {
     if (!spots[i].pellets.length && (reduced || spots[i].emptyAge >= 2.5)) spots.splice(i, 1)
@@ -243,7 +243,7 @@ export function swim(school: Koi[], spots: Spot[], width: number, height: number
 }
 
 function move(fish: Koi, school: Koi[], width: number, height: number,
-  seconds: number, reduced: boolean, ripples: Ripple[]) {
+  seconds: number, reduced: boolean, ripples: Ripple[], pointer?: Point) {
   const { spine, scale, claim, interest } = fish
   const head = spine[0]
   const gap = claim ? distance(head, claim) : Infinity
@@ -283,6 +283,13 @@ function move(fish: Koi, school: Koi[], width: number, height: number,
   }
 
   let desired = bearing(head, fish.target)
+  // Idle koi turn toward nearby movement, then glide past the pointer.
+  if (pointer && !escaping && !interest && !fish.pause) {
+    const range = distance(head, pointer)
+    const pull = clamp((62 - range) / 24, 0, 1)
+    const tangent = fish.side * clamp((26 - range) / 12, 0, 1) * Math.PI / 2
+    desired += wrap(bearing(head, pointer) + tangent - desired) * pull
+  }
   if (!escaping && bank >= 12) {
     let steer = 0
     for (const other of school) {
