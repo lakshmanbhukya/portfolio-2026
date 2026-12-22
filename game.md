@@ -77,7 +77,7 @@ Replace the five-click sheep game with a quiet pond visitors can open from the h
 
 **Current state** — Phases 6 and 7 complete. The full-screen dialog and /pond share feeding and motion controls.
 
-**Next task** — No planned implementation remains. Optional follow-up is a physical phone check for browser bar resizing.
+**Next task** — All four steps of the [gameplay refinement plan](docs/pond/gameplay-plan.md) are complete. The [gameplay polish plan](docs/pond/gameplay-polish-plan.md) is ready for review. Begin with phase 5.1 when implementation is requested.
 
 Append an entry after each phase or partial session. Include the date, phase, work completed, viewport sizes, screenshot locations, checks and results, remaining differences and next task.
 
@@ -177,3 +177,51 @@ Repeated the live and local feeding comparisons [before](docs/pond/review/before
 Shrinking the phone viewport to 390 × 760 mid-feed [reset the fish and erased the ripple](docs/pond/review/before-390lightpost.jpg). Resizing within one orientation now preserves the school and rescales active ripples and food. Compare [before shrinking](docs/pond/review/after-390lightpre.jpg), [during feeding](docs/pond/review/after-390lightpost.jpg) and [after restoring the height](docs/pond/review/after-390lightrestored.jpg). Switching orientation still starts the fish in the new layout.
 
 Checked the homepage dialog, keyboard focus, Escape, direct /pond and × return to the visible invitation in light and dark at both sizes. No sheep references remain in src or public. pnpm lint, pnpm build (17 static pages) and git diff --check passed. Chrome emulated touch and viewport changes. The remaining optional check is to repeat the height change on a physical phone.
+
+### 2026-12-22 · Gameplay comparison and plan
+
+Compared [Shivansh’s pond](https://shivanshtomar.com/#pond), [Nagomi](https://nagomi-blue.vercel.app/) and the shared local game at 1280 × 900 and 390 × 844. Checked the homepage dialog and /pond in light and dark. Reviewed live frames in Chrome and the [existing comparison sheet](docs/pond/review/after.jpg). No new screenshots were saved. The live creator pond ran slowly, so use the earlier captures for timing. Phone checks used viewport emulation.
+
+Shivansh’s group gathers around food, disperses and can scatter on a direct fish hit. Several Nagomi koi still circled near the stationary pointer at 13 seconds. Our five koi assign each drop to three eaters. In 200 simulated feeds, median final bites were about 3.2–3.4 seconds. See the [plan and checks](docs/pond/gameplay-plan.md) for the proposed short search after feeding, larger school, layered water and minnows. Documentation only. No game or homepage changes.
+
+### 2026-12-22 · Gameplay step 1 baseline
+
+Live access failed at DNS and browser approval timed out. The sandboxed dev server was unreachable across commands. Used the [paired captures](docs/pond/review/after.jpg) for the 1280 × 900 and 390 × 844 comparison. Both schools gather and disperse, but the local approaches overlap. In 100 fresh trials per layout, median first/last bites were 1.35/3.15 s landscape and 1.45/3.17 s portrait. Check separate bites, exits and recovery from interrupted and opposite drops before adding fish.
+
+### 2026-12-22 · Gameplay step 1 implementation
+
+Kept five koi. Each drop owns five drifting crumbs. The fish reserve one at a time, release claims on a scare and make short curved passes. The cached cover layer masks both food placement and body hits. Keyboard input always feeds at center. With reduced motion a direct body hit leaves the fish still.
+
+Compared the [new desktop and phone frames](docs/pond/review/gameplay-1.jpg) with the archived pairs above. Columns show idle, first ring, approach, gathering and dispersal at approximately 0, 0.15, 1.7, 3.5 and 13 seconds. Fish still overlap briefly at the food but approach from different sides and spread out again. In 100 trials per layout following the plan, median first/last bites were 0.88/3.32 s landscape and 0.98/3.28 s portrait. Median peak was three heads in both. All 270 stress trials cleared the food across three layouts, normal and reduced motion, two or eight opposite drops and simulated scares in normal motion. Separate checks covered head, torso, fin and tail pixels and the escape wake.
+
+Chrome used local production files served through a test harness for the homepage dialog and /pond at both sizes in light and dark. Checked keyboard, emulated touch, edge drops, resize during feeding and reduced-motion settling. pnpm lint, pnpm build (17 pages) and git diff --check passed. Next, repeat the live comparison when access is available and check touch and frame pacing on a physical phone before tuning the population in step 2.
+
+### 2026-12-22 · Gameplay step 2
+
+Compared the live KOI POND and local production pages before and after at 1280 × 900 and 390 × 844. The reference draws several sizes into a tight group before they fan out again. Our [five-fish baseline](docs/pond/review/gameplay-1.jpg) left the ends of tall screens empty. The [new frames](docs/pond/review/gameplay-2.jpg) show idle, ring, approach, gathering and dispersal through 13 s. Nine koi in landscape and seven in portrait now start in staggered lanes. Some overlap briefly near food while others keep swimming. Markings vary at spawn. Three simultaneous eaters leave room for two visitors in landscape or one in portrait.
+
+In 100 trials per layout the median first/last bites moved from 1.00/3.42 s to 0.77/2.88 s in landscape and from 1.05/3.42 s to 0.83/2.93 s in portrait. Median peak interest was five and four respectively. Median peak within 24 units rose from three to four in both. All 270 stress trials cleared, including rapid opposite drops and scares. Body and wake checks passed.
+
+Chrome used the local production file harness for both entry points and themes. Checked keyboard, emulated touch, edges and reduced motion. The existing resize logic kept food through height changes and rotation both ways, then settled after the last bite. Lint, production build and diff checks passed. Physical phone touch and frame pacing still need verification. Next is step 3, water depth. Tiny schools are scheduled for step 4.
+
+### 2026-12-22 · Gameplay step 3
+
+Compared live KOI POND and the local game before and after at 1280 × 900 and 390 × 844. The reference mixes muted and bright koi beneath floating leaves. In [step 2](docs/pond/review/gameplay-2.jpg) all fish stayed bright. The [step 3 sequence](docs/pond/review/gameplay-3.jpg) shows idle, tap, approach, gathering and dispersal through 13 s. The school still overlaps during feeding. The bed and cover stay cached separately, with refracted light refreshed at most ten times per second. Shadows fall lower left and fish brighten on approach. A paused desktop frame showed all five crumbs against water and fins. A simulation tracked the upper tricolor under cover, across the lit shelf and into a bright feeding pass.
+
+Chrome used local production files through a test harness because the existing dev server was unreachable. Both entry points and themes passed at both sizes. Checked keyboard, emulated touch, edges, rotation during feeding, reduced-motion settling, body hits and wakes. All 270 stress trials cleared. Across 100 simulated feeds per layout the median first and last bites were 0.78 and 2.88 s landscape, 0.83 and 3.10 s portrait. Lint and production build passed.
+
+Next is step 4, tiny schools and drawing cost. Check touch and frame pacing on a physical phone before final tuning.
+
+### 2026-12-22 · Gameplay step 4
+
+Compared live KOI POND and the local game before and after at 1280 × 900 and 390 × 844. Both showed the first ring, a gathering around the crumbs and dispersal by 13 s. The reference gathers more tightly. The quiet banks in [step 3](docs/pond/review/gameplay-3.jpg) now have two independent schools of seven minnows each on desktop and five each in portrait. The [step 4 sequence](docs/pond/review/gameplay-4.jpg) shows idle, 0.12, 1.7, 3.5 and 13 s, with bank details beside the phone views. In a 60 Hz simulation the desktop blue school's mean pair distance grew from 7.9 to 17.4 units after a nearby tap, returned to 8.1, grew to 14.5 during a fast koi pass and settled at 8.7.
+
+Kept the 2× composite for thinner tails. Simulation, koi, cover and hit masks keep the original grid. Static layers remain cached and light updates at most 10 times per second. In a headless Chrome canvas harness with five rapid center feeds over a 3.5 s sample, median animation callback times at 1× and 2× were 7.8 and 7.7 ms desktop, 5.6 and 6.1 ms portrait. At 2× the 95th percentile frame intervals were 13.9 and 7.3 ms respectively. These are desktop measurements at two viewport sizes.
+
+The existing dev server held the lock and was unreachable. Checked the production files in Chrome at both sizes and themes via the homepage and direct /pond. A separate canvas harness checked emulated body taps, keyboard feeding, rapid opposite edge taps, rotation and reduced-motion settling. Lint and production build passed. Next, verify touch and frame pacing on a physical phone before final tuning.
+
+### 2026-12-22 · Gameplay polish comparison and plan
+
+Revisited [Shivansh’s pond](https://shivanshtomar.com/#pond), [Nagomi](https://nagomi-blue.vercel.app/) and the running local game in Chrome at approximately 1536 × 768. Watched the creator's crumbs, gathering and dispersal, Nagomi's persistent cluster, contrasting fish shadows and colorful tiny schools, and our local feeding cycle. Checked the local homepage game and /pond at 390 × 844 and desktop in light and dark. Used the earlier paired reference captures for phone observations because the viewport override only affected the local foreground tab. The creator's animation was slow during this review, so exact timings rely on the earlier captures. No new screenshots were saved.
+
+Our nine/seven koi population, layered water and two tiny schools are a starting point. The prominent gaps are the food presentation, crowded feeding turns, fin shapes, faint caustics and a shared shadow offset. The [gameplay polish plan](docs/pond/gameplay-polish-plan.md) proposes four crumbs per tap, a decaying attraction field, a larger differentiated school, flexible fins, individual shadows, clearer water, a third tiny school and detailed verification gates. Documentation only. Next, review phase 5.1 and begin implementation when requested. Physical phone frame pacing remains unverified.
