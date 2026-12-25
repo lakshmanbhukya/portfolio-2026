@@ -1,8 +1,8 @@
 type Brush = CanvasRenderingContext2D
 
 const water = [
-  '#103d44', '#185158', '#206467', '#2b7773', '#368b83',
-  '#459b91', '#59afa1', '#73c5b2', '#8bd4bf', '#9bdcc4',
+  '#082f39', '#103f47', '#185459', '#226961', '#318276',
+  '#44978a', '#5bb39d', '#74ceb0', '#91e7bf', '#aff6d2',
 ]
 
 const bedColors = Array.from({ length: 73 }, (_, i) => {
@@ -32,24 +32,28 @@ export function paintWater(ctx: Brush) {
       const bank = Math.min(x, y, width - x, height - y)
       const shelf = Math.sin(u * 9 + v * 5 + pools * 0.5) + Math.cos(v * 11 - u * 4)
       const pocket = Math.max(0, 1 - bank / 28) * (1.6 + pools)
-      const light = 4.8 + 3.6 * u - 4 * v + shelf * 0.68 - pocket +
-        pools * 0.65 + flecks * 0.1 + bend * 0.12
+      const sun = v + u * 0.36 - 0.51 + 0.05 * shelf + 0.02 * pools
+      const light = 3.8 + 2 * u - 2.6 * v + shelf * 0.45 - pocket +
+        pools * 0.54 + flecks * 0.15 + bend * 0.09 + 3.2 * Math.exp(-sun * sun * 66)
       const shade = Math.round((light + ((x * 13 + y * 37) % 17) * 0.009) * 8)
       ctx.fillStyle = bedColors[Math.max(0, Math.min(72, shade))]
       ctx.fillRect(x, y, 1, 1)
     }
   }
-  for (const [u, v] of [[0.1, 0.3], [0.56, 0.1], [0.92, 0.4], [0.42, 0.92], [0.8, 0.83]]) {
-    for (let i = 0; i < 9; i++) {
-      const x = Math.round(width * u + Math.cos(i * 4 + v) * i * 1.9)
-      const y = Math.round(height * v + Math.sin(i * 4 + v) * i * 1.4)
-      const r = 4 - i % 4
-      ctx.fillStyle = '#07353752'
-      ctx.fillRect(x - r, y, r * 2, r)
-      ctx.fillStyle = '#83a69366'
-      ctx.fillRect(x - r + 1, y - 1, r * 2, r)
-      ctx.fillStyle = '#cee5b957'
-      ctx.fillRect(x, y - 2, r, 1)
+  // A fixed spiral keeps the river stones in place across resizes.
+  for (const [u, v] of [[0.04, 0.3], [0.56, 0.02], [0.97, 0.42], [0.4, 0.97], [0.86, 0.86]]) {
+    for (let i = 0; i < 34; i++) {
+      const angle = i * 2.4 + v
+      const x = Math.round(width * u + Math.cos(angle) * Math.sqrt(i) * 5)
+      const y = Math.round(height * v + Math.sin(angle) * Math.sqrt(i) * 4)
+      const r = Math.max(1, Math.round(5 - i / 7 + Math.sin(i * 4)))
+      for (let j = -r; j <= r; j++) {
+        const half = Math.round(1.25 * Math.sqrt(r * r - j * j))
+        ctx.fillStyle = '#042f3855'
+        ctx.fillRect(x - half - 1, y + j + 1, half * 2 + 1, 1)
+        ctx.fillStyle = j < -r / 2 ? '#b7dcac50' : j < r / 2 ? '#60988965' : '#184b5059'
+        ctx.fillRect(x - half, y + j, half * 2 + 1, 1)
+      }
     }
   }
 }
@@ -69,7 +73,7 @@ export function paintLight(ctx: Brush, time: number) {
       const line = Math.abs(Math.sin(a + time * 0.18) + Math.cos(b - time * 0.23) +
         0.58 * Math.sin(c))
       const secondary = Math.abs(Math.sin(a * 1.5 - b * 0.5) + Math.cos(c * 1.5))
-      const alpha = Math.max(0, 0.18 - line * 0.65) + Math.max(0, 0.035 - secondary * 0.18)
+      const alpha = Math.max(0, 0.28 - line * 0.94) + Math.max(0, 0.07 - secondary * 0.3)
       if (alpha < 0.025) continue
       ctx.globalAlpha = strength * alpha
       ctx.fillRect(x, y, 1, 1)
@@ -137,14 +141,25 @@ export function paintCover(ctx: Brush) {
             mark(cx + x, cy + y + 1, '#285536')
             continue
           }
-          const light = (x - y) / r
-          const vein = Math.abs(Math.sin((3 + r % 3) * (angle - notch))) * radius < 1.1
-          let color = light < -0.65 ? '#397a46' : light < 0.45 ? '#6ca54a' : '#a7ce55'
-          if (vein && radius < r - 2) color = light < 0 ? '#488637' : '#74aa3f'
-          if (radius > r - 1.4) color = light > 0.15 ? '#d5ed78' : '#397539'
+          const light = (x - y) / r + 0.16 * Math.sin(angle * 8 + radius * 0.4)
+          const vein = Math.abs(Math.sin(4 * (angle - notch) + radius * 0.08)) * radius < 1.6
+          const young = r < 11
+          let color = young
+            ? light < -0.55 ? '#34754b' : light < 0.48 ? '#75a94a' : '#afd85c'
+            : light < -0.55 ? '#12503c' : light < 0.48 ? '#247649' : '#539e51'
+          if (vein && radius < r - 2) color = young ? '#528d42' : '#195b40'
+          if (radius > r - 1.2) color = light > 0.15 ? young ? '#d5ed78' : '#92c95e' : '#164e39'
           mark(cx + x, cy + y, color)
         }
       }
+    }
+    if (r >= 12) {
+      const x = cx - Math.round(Math.cos(notch) * r * 0.6)
+      const y = cy - Math.round(Math.sin(notch) * r * 0.6)
+      mark(x - 1, y + 1, '#143e39', 2)
+      mark(x - 1, y, '#8cdda7', 3)
+      mark(x, y - 1, '#f6ffe0')
+      mark(x + 2, y - 3, '#cef7b3')
     }
   }
 
@@ -174,6 +189,10 @@ export function paintCover(ctx: Brush) {
   }
 
   if (tall) {
+    pad(w - 2, Math.round(h * 0.42), 13, 2.3)
+    pad(w - 14, Math.round(h * 0.42) + 12, 6, -1.7)
+    pad(0, Math.round(h * 0.57) - 14, 11, -0.6)
+    pad(4, h - 60, 7, -1)
     reeds(5, h - 31)
     reeds(w - 6, h - 1)
     pad(15, 23, 12, 0.3)
@@ -189,6 +208,14 @@ export function paintCover(ctx: Brush) {
     flower(w - 16, 33)
     flower(18, h - 27)
   } else {
+    pad(2, 25, 12, 1.2)
+    pad(34, 4, 9, -0.8)
+    pad(w - 43, 3, 13, 1.7)
+    pad(w - 2, Math.round(h * 0.57), 14, 2.6)
+    pad(w - 18, Math.round(h * 0.57) + 6, 7, -1.5)
+    pad(1, h - 61, 13, 0.8)
+    pad(22, h - 51, 8, 2)
+    pad(w - 69, h - 11, 10, -0.5)
     reeds(7, h - 25)
     reeds(w - 8, h - 1)
     reeds(w - 26, h + 3)
