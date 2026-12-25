@@ -8,6 +8,34 @@ import styles from './pond.module.css'
 
 const detail = 2
 
+function drawRain(ctx: CanvasRenderingContext2D, width: number, height: number, time: number) {
+  ctx.fillStyle = '#12385b38'
+  ctx.fillRect(0, 0, width, height)
+  ctx.strokeStyle = '#d7fbff'
+  ctx.lineWidth = 0.32
+  // Each drop has a staggered cycle and lands in a new location on each pass.
+  for (let i = 0; i < width * height / 650; i++) {
+    const cycle = time * 1.25 + i * 0.618
+    const seed = i + Math.floor(cycle) * 137
+    const x = (seed * 0.754878 % 1) * width
+    const y = (seed * 0.56984 % 1) * height
+    const t = cycle % 1
+    ctx.beginPath()
+    if (t < 0.25) {
+      const fall = (0.25 - t) * 160
+      ctx.globalAlpha = 0.38
+      ctx.moveTo(x + fall * 0.24, y - fall)
+      ctx.lineTo(x + fall * 0.24 + 1.5, y - fall - 6)
+    } else {
+      const radius = 0.5 + (t - 0.25) * (6 + i % 5)
+      ctx.globalAlpha = 0.75 * (1 - t)
+      ctx.ellipse(x, y, radius, radius * 0.84, 0, 0, 2 * Math.PI)
+    }
+    ctx.stroke()
+  }
+  ctx.globalAlpha = 1
+}
+
 function drawRipple(ctx: CanvasRenderingContext2D, { x, y, age, small, wakeAngle, trail }: Ripple) {
   ctx.strokeStyle = '#edfff2'
   ctx.lineWidth = small ? 0.3 : 0.38
@@ -48,6 +76,14 @@ export function PondCanvas() {
   const button = useRef<HTMLButtonElement>(null)
   const [count, setCount] = useState(0)
   const [eaten, setEaten] = useState(0)
+  const [rain, setRain] = useState(false)
+  const weather = useRef(false)
+  const redraw = useRef<(() => void) | null>(null)
+
+  useEffect(() => {
+    weather.current = rain
+    redraw.current?.()
+  }, [rain])
 
   useEffect(() => {
     const canvas = ref.current!
@@ -100,12 +136,12 @@ export function PondCanvas() {
       const seconds = previous ? Math.min((time - previous) / 1000, 0.05) : 0
       previous = time
       if (!motion.matches) elapsed += seconds
-      if (elapsed - lastLight >= 0.125) {
+      if (!weather.current && elapsed - lastLight >= 0.125) {
         paintLight(light, elapsed)
         lastLight = elapsed
       }
       context.drawImage(scenery, 0, 0)
-      context.drawImage(light.canvas, 0, 0)
+      if (!weather.current) context.drawImage(light.canvas, 0, 0)
       hits.fill(0)
       if (pointer && cursor) {
         const ease = 1 - Math.exp(-seconds * 15)
@@ -128,6 +164,7 @@ export function PondCanvas() {
       layers.sort((a, b) => b.fish.depth - a.fish.depth)
       for (const { fish, id } of layers) drawKoi(swimmers, fish, hits, id, detail, elapsed)
       context.drawImage(swimmers.canvas, 0, 0, scenery.width, scenery.height)
+      if (weather.current) drawRain(context, scenery.width, scenery.height, elapsed)
       for (const ripple of ripples) {
         ripple.age += seconds
         if (ripple.age < (ripple.small ? 0.52 : 1.5)) drawRipple(context, ripple)
@@ -259,12 +296,14 @@ export function PondCanvas() {
       if (!keepSchool || motion.matches) syncVisibility()
     })
     observer.observe(canvas)
+    redraw.current = syncVisibility
     water.addEventListener('click', dropFood)
     water.addEventListener('pointermove', hover)
     water.addEventListener('pointerleave', leave)
     motion.addEventListener('change', syncVisibility)
     document.addEventListener('visibilitychange', syncVisibility)
     return () => {
+      redraw.current = null
       cancelAnimationFrame(frame)
       water.removeEventListener('click', dropFood)
       water.removeEventListener('pointermove', hover)
@@ -294,6 +333,13 @@ export function PondCanvas() {
         </span>
         <span className={styles.food}>{eaten} {eaten === 1 ? 'pellet' : 'pellets'} eaten</span>
       </div>
+      <button type="button" className={styles.rain} aria-pressed={rain} onClick={() => setRain(!rain)}>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+          <path d="M5 15a4 4 0 0 1 1-8 6 6 0 0 1 11.6 1A3.5 3.5 0 0 1 19 15M9 14l-2 5m6-4-2 6m6-7-2 5" />
+        </svg>
+        Rain
+      </button>
     </>
   )
 }

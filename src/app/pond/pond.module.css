@@ -111,6 +111,7 @@
   }
 }
 
+.rain,
 .close {
   position: absolute;
   top: max(0.75rem, env(safe-area-inset-top));
@@ -126,6 +127,22 @@
   cursor: pointer;
 }
 
+.rain {
+  right: calc(max(0.75rem, env(safe-area-inset-right)) + 3.5rem);
+  width: auto;
+  padding: 0 1rem;
+  display: flex;
+  gap: 0.45rem;
+  border-radius: 2rem;
+  font: 550 0.875rem/1 var(--font-sans);
+}
+
+.rain[aria-pressed='true'] {
+  background: #d1f6f4;
+  color: #103d44;
+}
+
+.rain[aria-pressed='false']:hover,
 .close:is(:hover, :focus-visible) {
   background: #082e2c;
 }
