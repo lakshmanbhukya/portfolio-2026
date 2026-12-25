@@ -365,7 +365,8 @@ const palettes = Array.from({ length: 21 }, (_, i) => {
   return {
     white: tint(0xfff9e8), shade: tint(0xcfdbd3), eye: tint(0x1b2b32), ink: tint(0x28353e),
     gold: tint(0xffce56), amber: tint(0xe48a29), red: tint(0xfa502e), rust: tint(0xc43526),
-    fin: tint(0xf5fff4, 0.74), fringe: tint(0xc4e9de, 0.28), glint: tint(0xffffff, 0.45),
+    fin: tint(0xf5fff4, 0.56), fringe: tint(0xc4e9de, 0.22), glint: tint(0xffffff, 0.45),
+    ray: tint(0xfffbe0, 0.88), scale: tint(0x644c44, 0.19),
   }
 })
 
@@ -403,7 +404,9 @@ export function drawKoi(ctx: CanvasRenderingContext2D, fish: Koi, hits: Uint8Arr
       let color = pattern.gold && !pattern.patches.length ? (shade ? colors.amber : colors.gold) :
         pattern.silver ? colors.shade : shade ? colors.shade : colors.white
       if (d > radius || tail) {
-        color = d > edge - 1 || d < 1.5 ? colors.fringe : colors.fin
+        const span = tail ? d / tail : (d - radius) / (finEdge - radius)
+        const ray = Math.abs(Math.sin(span * Math.PI * 3)) < 0.26
+        color = span > 0.9 || (tail && d < 1) ? colors.fringe : ray ? colors.ray : colors.fin
       } else if (fish.bite > 0 && s < 1.5 && d < 0.8) {
         color = colors.eye
       } else if (s >= 2.5 && s < 4.5 && d >= 2.6) {
@@ -419,6 +422,12 @@ export function drawKoi(ctx: CanvasRenderingContext2D, fish: Koi, hits: Uint8Arr
       }
       ctx.fillStyle = color
       ctx.fillRect(px, py, 1, 1)
+      // Stagger short scale edges in body coordinates so they follow each bend.
+      if (fish.scale > 0.6 && s > 8 && s < 28 && d < radius - 0.5 &&
+        Number.isInteger(side) && (s + side) % 2 === 0) {
+        ctx.fillStyle = side < 0 ? colors.glint : colors.scale
+        ctx.fillRect(px, py, 0.5, 0.5)
+      }
       if (side === -1 && ((s >= 6 && s <= 9) || (s >= 13 && s <= 15))) {
         const sunline = Math.abs(Math.sin(px * 0.22 + Math.sin(py * 0.15 + time * 0.45) + time * 0.18) +
           Math.cos(py * 0.22 + Math.sin(px * 0.13 - time * 0.31) - time * 0.23))

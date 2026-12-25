@@ -11,6 +11,18 @@ const detail = 2
 function drawRipple(ctx: CanvasRenderingContext2D, { x, y, age, small, wakeAngle, trail }: Ripple) {
   ctx.strokeStyle = '#edfff2'
   ctx.lineWidth = small ? 0.3 : 0.38
+  if (small && !trail && wakeAngle === undefined) {
+    // A few air bubbles break the surface as a koi takes a pellet.
+    const t = age / 0.52
+    ctx.globalAlpha = 1 - t
+    for (let i = 0; i < 3; i++) {
+      const dx = Math.sin(i * 4) * (1 + 4 * t)
+      const dy = -t * (3 + i * 2)
+      ctx.beginPath()
+      ctx.arc(x + dx, y + dy, 0.55 + i * 0.24, 0, Math.PI * 2)
+      ctx.stroke()
+    }
+  }
   for (let i = 0; i < (small ? 1 : 3); i++) {
     const t = (age - i * 0.15) / (small ? 0.52 : 1.2)
     if (t < 0 || t >= 1) continue
