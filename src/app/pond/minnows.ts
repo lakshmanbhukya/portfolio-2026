@@ -14,7 +14,7 @@ export function createMinnows(width: number, height: number): Shoal[] {
   const tall = height > width
   return [0, 1, 2].map(kind => {
     const { x, y } = home(kind, width, height)
-    const members = Array.from({ length: tall ? 5 : 7 }, (_, i) => ({
+    const members = Array.from({ length: tall ? 10 : 15 }, (_, i) => ({
       x: x + Math.cos(i * 2.4) * 4 * Math.sqrt(i),
       y: y + Math.sin(i * 2.4) * 4 * Math.sqrt(i),
       vx: kind === 1 ? -6 : 6, vy: 2, phase: i * 2.4,
@@ -58,7 +58,7 @@ export function swimMinnows(shoals: Shoal[], koi: { speed: number, spine: Point[
         if (fish === other) continue
         const x = fish.x - other.x
         const y = fish.y - other.y
-        const push = Math.max(0, 8 / Math.max(0.1, Math.hypot(x, y)) - 1) * 4
+        const push = Math.max(0, 5.5 / Math.max(0.1, Math.hypot(x, y)) - 1) * 4
         dx += x * push
         dy += y * push
       }
@@ -94,8 +94,12 @@ export function drawMinnows(ctx: CanvasRenderingContext2D, shoals: Shoal[], time
         const x = Math.round((fish.x - dx * back - dy * bend) * detail)
         const y = Math.round((fish.y - dy * back + dx * bend) * detail)
         const size = back < 1.5 ? 1.5 : 1 / detail
-        if (i === 0) ctx.fillStyle = ['#397c91', '#ac864f', '#a45d77'][kind]
-        if (i === detail) ctx.fillStyle = ['#82c5cc', '#dbbf78', '#e9a5a6'][kind]
+        if (i === 0) {
+          ctx.fillStyle = '#08384666'
+          ctx.fillRect(x / detail - 1, y / detail + 2, 1.5, 1.5)
+          ctx.fillStyle = ['#13598b', '#b85b26', '#a23758'][kind]
+        }
+        if (i === detail) ctx.fillStyle = ['#57d9ff', '#ffca50', '#ff809a'][kind]
         ctx.fillRect(x / detail, y / detail, size, size)
         if (i === 0) {
           ctx.fillStyle = ['#b8e3e2', '#f4d893', '#f5bcc1'][kind]
